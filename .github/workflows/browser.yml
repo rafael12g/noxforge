@@ -1,0 +1,19 @@
+name: Browser smoke test
+on:
+  push:
+    branches: [main]
+    paths: ['gui.py', 'ui.html', 'scripts/browser_test.py', '.github/workflows/browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install playwright
+      - run: PYTHONPATH=. python scripts/browser_test.py
+      - if: always()
+        run: base64 -w 8000 dashboard.png | sed 's/^/IMAGE_DATA /'

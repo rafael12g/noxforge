@@ -1,0 +1,137 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoxForge • Local AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d0e16;color:#f3f3fb;font:15px Arial,sans-serif;--mint:#83f0d2;--line:#2b2c3c;--dim:#a6a7bf;--purple:#b19aff}button,select,textarea,input{font:inherit;color:inherit}button,select,.file{cursor:pointer;background:#1a1b28;border:1px solid #35364a;padding:11px 16px;border-radius:10px;font-size:14px}button:hover,.file:hover{border-color:var(--mint)}button:disabled{opacity:.55;cursor:wait}.accent{background:var(--mint);color:#08251d;font-weight:bold;border:0}aside{width:218px;background:#12131f;position:fixed;inset:0 auto 0 0;padding:30px 17px;border-right:1px solid var(--line);display:flex;flex-direction:column}b{font-weight:600}.logo{display:flex;align-items:center;font-size:23px;font-weight:bold;letter-spacing:-1px;gap:11px;margin:0 10px 53px}.logo svg{width:36px}small,.tag{font:12px monospace;letter-spacing:1px;color:var(--dim)}aside small{margin:0 12px 12px}nav button{display:flex;width:100%;gap:13px;border:1px solid transparent;text-align:left;background:none;padding:14px;color:#b9bbd1;align-items:center;margin-bottom:5px}nav button.active{background:#28243f;color:#c6b5ff}nav svg{width:19px;height:19px}footer{margin-top:auto;padding:17px 10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}main{margin-left:218px;padding:0 4vw 38px;max-width:1540px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{height:74px;border-bottom:1px solid var(--line);font-size:14px;color:var(--dim)}.dot{display:inline-block;background:var(--mint);border-radius:100%;height:8px;width:8px;margin-right:8px;box-shadow:0 0 10px #70ffcc66}h1{font-size:34px;letter-spacing:-1.3px;margin:0 0 8px}h2{font-size:18px;margin:0;letter-spacing:-.4px}p{color:var(--dim);margin:0;line-height:1.55}.title{margin:29px 0 23px}.panel,.metric{border:1px solid var(--line);border-radius:16px;background:#151622;padding:21px 23px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.metric{position:relative;overflow:hidden}.metric:first-child{background:linear-gradient(115deg,#182829,#152026)}.metric:first-child strong{color:var(--mint)}.metric span{color:#c3c5d9;font-size:14px}.metric strong{display:block;font-size:33px;letter-spacing:-1px;margin:12px 0 6px}.metric em{font-size:14px;font-weight:400;font-style:normal;color:var(--dim);letter-spacing:0}.metric p,td,p.sub{font-size:13px}.panel{margin-top:17px}.tag{border:1px solid #474162;color:#c1b4ff;background:#26233c;padding:6px 9px;border-radius:7px;letter-spacing:0}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.controls button{padding:7px 12px;font-size:13px}.controls .on{background:#393254;color:#e3ddff;border-color:#554978}#plot{width:100%;display:block;margin:12px 0 2px}.legend{display:flex;gap:19px;font-size:13px;color:#c1bfd3}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}table{width:100%;border-collapse:collapse;text-align:right;margin-top:12px;white-space:nowrap}td,th{padding:12px 5px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-size:12px;color:var(--dim);font-weight:400}td:first-child,th:first-child{text-align:left}tr:last-child td{border:0}.scroll{overflow:auto}#notice{color:#ffc49c;margin-top:14px}#notice:empty{display:none}select{max-width:100%}textarea{background:#10111b;width:100%;resize:vertical;border:1px solid #414255;border-radius:12px;padding:16px;min-height:96px;margin:16px 0}#turns{min-height:25vh;max-height:48vh;overflow:auto}article{padding:15px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}article b{color:var(--mint);display:block;margin-bottom:6px}article:nth-child(odd){background:#202232;border-radius:10px}#models button{display:block;margin-top:12px;width:100%;text-align:left;overflow-wrap:anywhere}.sub{margin-top:10px}#swirl{position:absolute;width:135px;right:-20px;bottom:-17px;opacity:.5;pointer-events:none}
+@media(max-width:950px){aside{position:static;width:auto;padding:12px;flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:space-between}.logo{margin:0}nav{display:flex;flex-wrap:wrap}nav button{width:auto;padding:10px;gap:6px;margin:0}aside small,footer{display:none}main{margin:0}header{height:54px}.cards{gap:7px}.metric{padding:13px}.metric strong{font-size:24px}.panel{padding:15px}}
+@media(max-width:630px){.logo{margin:4px auto 10px}nav{width:100%;justify-content:center}nav button{font-size:12px;padding:8px}h1{font-size:28px}.cards{grid-template-columns:1fr 1fr}.metric:first-child{grid-column:span 2}.metric p{font-size:12px}.title{margin:20px 0 15px}.metric span{font-size:13px}#plot{min-width:540px}header{font-size:12px}.panel{padding:13px}}
+</style>
+<aside><div class="logo"><svg viewBox="0 0 38 38" fill="none" stroke="#90f1dc" stroke-width="2"><ellipse cx="19" cy="19" rx="18" ry="9" transform="rotate(-45 19 19)"/><ellipse cx="19" cy="19" rx="18" ry="9" stroke="#b09bff" transform="rotate(45 19 19)"/><circle cx="19" cy="19" r="3" fill="#90f1dc"/></svg>NoxForge</div><small>WORKSPACE</small>
+<nav><button class="active" data-page="lab"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 16V9M10 16V3M17 16V6"/></svg>Benchmarks</button><button data-page="chat"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3H17V14H9L4 18V14H3Z"/></svg>Chat</button><button data-page="library"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6L10 2L18 6L10 10ZM2 10L10 14L18 10M2 14L10 18L18 14"/></svg>Models</button></nav>
+<footer>NoxForge &nbsp; v0.2.0<br><br>Local browser preview</footer></aside>
+<main><header><span>Workspace &nbsp; / &nbsp; <b id="crumb">Benchmarks</b></span><span><i class="dot"></i>Local session</span></header>
+<div id="notice" role="status"></div>
+<section id="lab">
+<div class="row title"><div><h1>Benchmark lab</h1><p id="subtitle">Loading reference data…</p></div><div class="controls"><button id="export">↓ &nbsp; Export</button><button class="accent" id="new">＋ &nbsp; New benchmark</button></div></div>
+<div class="cards">
+<div class="metric"><span>Best median</span><strong id="best"></strong><p id="peak"></p><svg id="swirl" viewBox="0 0 160 160"></svg></div>
+<div class="metric"><span>Speedup</span><strong id="gain"></strong><p>2 vs 1 thread · forward pass</p></div>
+<div class="metric"><span>Measured samples</span><strong>20</strong><p>2 passes · 5 per setting</p></div></div>
+<div class="panel"><div class="row"><h2>Generation speed</h2><div class="controls" id="tabs"><button class="on">Both passes</button><button>Forward</button><button>Reverse</button></div></div>
+<div class="scroll"><svg id="plot" viewBox="0 0 900 215" role="img" aria-label="Generation speed in tokens per second for each sample"></svg></div>
+<div class="row"><div class="legend"><span><i style="background:#b19aff"></i>1 thread</span><span><i style="background:#83f0d2"></i>2 threads</span></div><p>tok/s · sample order per setting</p></div></div>
+<div class="panel"><div class="row"><h2>Pass comparison</h2><span class="tag" id="source"></span></div>
+<div class="scroll"><table><thead><tr><th>Requested threads</th><th>Forward</th><th>Reverse</th><th>Change</th><th>Range · tok/s</th></tr></thead><tbody id="rows"></tbody></table></div><p class="sub" id="details"></p></div>
+<div id="downloads" class="controls" hidden></div></section>
+<section id="library" hidden><div class="title"><h1 id="heading">Local models</h1><p id="hint"></p></div>
+<div class="panel"><div class="controls"><select id="engine" aria-label="Engine"><option value="ollama">Ollama</option><option>llama.cpp</option><option value="lmstudio">LM Studio</option><option>vllm</option></select><button id="refresh">Refresh models</button></div><div id="models"></div></div></section>
+<section id="chat" hidden><div class="row title"><div><h1>Local chat</h1><p id="current">Select a model to begin</p></div><div class="controls"><button id="choose">Choose model</button><button id="clear">New chat</button></div></div>
+<div class="panel"><div id="turns"></div><textarea id="message" placeholder="Ask your local model…" aria-label="Message"></textarea>
+<div class="row"><input type="file" id="file" aria-label="Attach UTF-8 text"><button class="accent" id="send">Send ↑</button></div><p class="sub">UTF-8 text up to 16 KiB. Your local server receives the conversation and attached text on each turn.</p></div></section></main>
+<script>
+const $=id=>document.getElementById(id),token=location.hash.slice(1);
+let reports, mode=0, selected, historyTurns=[], run=false, busy=false;
+async function api(data){
+ const r=await fetch('/api',{method:'POST',headers:{'X-Session':token,'Content-Type':'application/json'},body:JSON.stringify(data)});
+ if(r.status===403)throw Error('Reopen the original session link from your terminal.');
+ const a=await r.json();if(!r.ok)throw Error(a.error);return a;
+}
+async function task(fn){
+ if(busy)return;
+ busy=true;$('notice').textContent='';
+ try{await fn()}catch(e){$('notice').textContent=e.message}finally{busy=false}
+}
+function display(pair,reference){
+ reports=pair;
+ const [a,b]=pair,profiles=pair.flatMap(x=>x.profiles);
+ const peak=profiles.reduce((x,y)=>x.median_tps>y.median_tps?x:y);
+ $('subtitle').textContent=a.model+'   ·   Ollama '+a.runtime+'   ·   '+a.options.num_ctx+' context';
+ $('source').textContent=reference?'REFERENCE · CPU':'LOCAL RUN';
+ $('details').textContent=reference?'GitHub Actions · AMD EPYC 9V74 · 4 vCPU · Q4_K_M · Recorded reference, not your device.':'Requested thread counts. Actual offload depends on your Ollama server.';
+ $('best').innerHTML=peak.median_tps.toFixed(2)+' <em>tok/s</em>';
+ $('peak').textContent=peak.threads+' requested threads · '+(a.profiles.includes(peak)?'forward':'reverse');
+ $('gain').textContent=(a.profiles[1].median_tps/a.profiles[0].median_tps).toFixed(2)+'×';
+ $('rows').innerHTML=a.profiles.map((p,i)=>{
+ const x=p.median_tps,y=b.profiles[1-i].median_tps,v=[...p.samples,...b.profiles[1-i].samples].map(s=>s.tps);
+ return '<tr><td>'+p.threads+'</td><td>'+x.toFixed(2)+'</td><td>'+y.toFixed(2)+'</td><td>'+(y>=x?'+':'')+((y/x-1)*100).toFixed(1)+'%</td><td>'+Math.min(...v).toFixed(2)+' – '+Math.max(...v).toFixed(2)+'</td></tr>';
+ }).join('');draw()
+}
+function draw(){
+ const colors=['#b19aff','#83f0d2'],series=[1,2].map(n=>(mode?[reports[mode-1]]:reports).flatMap(r=>r.profiles.find(p=>p.threads===n).samples.map(s=>s.tps)));
+ const max=Math.max(...series.flat()),step=Math.ceil(max/4),x=i=>52+i*826/(series[0].length-1),y=v=>183-v*159/(4*step);
+ let html='<g fill="#a6a7bf" font-size="13">';
+ for(let i=0;i<=4;i++)html+='<path stroke="#303144" d="M52 '+y(i*step)+'H878"/><text x="12" y="'+(y(i*step)+4)+'">'+i*step+'</text>';
+ if(!mode)html+='<path stroke="#78758f" stroke-dasharray="4 5" d="M465 17V185"/><text x="380" y="13">Forward</text><text x="482" y="13">Reverse</text>';
+ series[0].forEach((_,i)=>html+='<text x="'+x(i)+'" y="206" text-anchor="middle">'+(i%5+1)+'</text>');
+ series.forEach((v,j)=>{
+ const c=colors[j];html+='<defs><linearGradient id="g'+j+'" x2="0" y2="1"><stop stop-color="'+c+'" stop-opacity=".21"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient></defs>';
+ for(let k=0;k<v.length;k+=5){
+ const path=v.slice(k,k+5).map((t,i)=>(i?'L':'M')+x(i+k)+' '+y(t)).join(' ');
+ html+='<path fill="url(#g'+j+')" d="'+path+'V183H'+x(k)+'Z"/><path d="'+path+'" stroke="'+c+'" stroke-width="3" fill="none"/>';
+ }
+ v.forEach((t,i)=>html+='<circle cx="'+x(i)+'" cy="'+y(t)+'" r="4.5" stroke="'+c+'" stroke-width="2.5" fill="#151622"><title>'+t.toFixed(3)+' tok/s</title></circle>');
+ });$('plot').innerHTML=html+'</g>';
+}
+$('swirl').innerHTML=Array.from({length:22},(_,i)=>'<ellipse cx="80" cy="80" rx="66" ry="31" stroke="#83f0d2" fill="none" transform="rotate('+i*5+' 80 80)"/>').join('');
+Array.from($('tabs').children).forEach((b,i)=>b.onclick=()=>{mode=i;for(let t of $('tabs').children)t.classList.toggle('on',t===b);if(reports)draw()});
+$('export').onclick=()=>{
+ if(!reports)return;
+ const box=$('downloads');box.replaceChildren();box.hidden=false;
+ reports.forEach((r,i)=>{const a=document.createElement('a');a.textContent=a.download=(i?'reverse':'forward')+'.json';a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(r));a.style='color:#83f0d2;padding:16px';box.append(a)});box.scrollIntoView();
+};
+function page(id){
+ for(let s of document.querySelectorAll('section'))s.hidden=s.id!==id;
+ for(let b of document.querySelectorAll('nav button')){
+ b.classList.toggle('active',b.dataset.page===id);if(b.dataset.page===id)$('crumb').textContent=b.textContent;
+ }
+ $('notice').textContent='';window.scrollTo(0,0);
+}
+function library(bench=false){
+ run=bench;page('library');$('engine').disabled=bench;if(bench)$('engine').value='ollama';
+ $('heading').textContent=bench?'New benchmark':'Local models';
+ $('hint').textContent=bench?'Select an Ollama text model to start 24 requests, including warm-ups. Keep this page open.':'Choose an engine and select a text model to start a new conversation.';
+ list();
+}
+function list(){task(async()=>{
+ const engine=$('engine').value,box=$('models');box.replaceChildren();
+ const names=await api({op:'list',engine});
+ if(!names.length)box.textContent='No models found.';
+ for(let model of names){
+ const b=document.createElement('button');b.textContent=(run?'Run benchmark · ':'Chat · ')+model;
+ b.onclick=()=>task(async()=>{
+ if(run){
+ $('notice').textContent='Running both passes… This can take several minutes.';
+ const result=await api({op:'bench',model,engine});
+ $('downloads').replaceChildren();display(result,false);page('lab');
+ }else{
+ selected={engine,model};reset();$('current').textContent=engine+' · '+model;page('chat')
+ }
+ });box.append(b)
+ }
+})}
+for(let b of document.querySelectorAll('nav button'))b.onclick=()=>{if(!busy)b.dataset.page==='library'?library():page(b.dataset.page)};
+$('refresh').onclick=$('engine').onchange=list;
+$('new').onclick=()=>{if(!busy)library(true)};
+$('choose').onclick=()=>{if(!busy)library()};
+function reset(){historyTurns=[];$('turns').replaceChildren();$('file').value=$('message').value=''}
+$('clear').onclick=()=>{if(!busy)reset()};
+$('send').onclick=()=>task(async()=>{
+ if(!selected)throw Error('Choose a model first.');
+ let message=$('message').value.trim();if(!message)throw Error('Enter a message.');
+ const file=$('file').files[0];
+ if(file){
+ if(file.size>16384)throw Error('File exceeds 16 KiB.');
+ const doc=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+ if(doc.includes('\0'))throw Error('Attach a text file.');
+ message='Document:\n'+doc+'\nQuestion:\n'+message;
+ }
+ $('notice').textContent='Waiting for the local model…';
+ const reply=await api({...selected,op:'chat',history:historyTurns,message});
+ $('notice').textContent='';
+ for(let [role,content] of [['user',message],['assistant',reply]]){
+ historyTurns.push({role,content});const row=document.createElement('article'),label=document.createElement('b');
+ label.textContent=role==='user'?'You':selected.model;row.append(label,document.createTextNode(content));$('turns').append(row);
+ }
+ $('turns').scrollTop=$('turns').scrollHeight;$('message').value=$('file').value='';
+});
+task(async()=>display(await api({op:'reference'}),true));
+</script></html>
