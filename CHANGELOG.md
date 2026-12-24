@@ -2,6 +2,12 @@
 
 Changes on main are previews until a tag and release notes are published. [Roadmap](ROADMAP.md)
 
+## 0.2.1 · Streaming chat
+
+- Stream Ollama and local v1 text into the browser. Stop discards the partial turn and keeps the draft.
+- Switch between in-memory conversations, delete chats or export their contents as JSON.
+- Send with Enter and insert a line with Shift+Enter.
+
 ## 0.2.0 · Local web interface
 
 - Explore the measured reference and run paired Ollama benchmarks from the browser.

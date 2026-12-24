@@ -8,7 +8,7 @@
 
 ### Current preview
 
-The 0.2.0 browser preview brings forward model selection, chat and benchmark charts. Streaming, cancellation and persistent history remain on the desktop roadmap.
+The 0.2.0 browser preview brings forward model selection, chat and benchmark charts. Version 0.2.1 adds streaming, Stop and session chat management. Persistent history is still planned.
 
 - [x] Local text chat, one optional UTF-8 file and model selection through four server presets.
 - [x] Single-pass Ollama benchmark with raw counters and Markdown summary, including [community contribution #3](https://github.com/rafael12g/noxforge/pull/3).
@@ -50,7 +50,7 @@ Distributed inference on trusted machines, multi-agent workflows, isolated exten
 
 ### Disponible
 
-La préversion web 0.2.0 inclut les graphiques, le choix du modèle et le chat. Le streaming, l’arrêt de génération et l’historique persistant restent prévus.
+La préversion web 0.2.0 inclut les graphiques, le choix du modèle et le chat. La version 0.2.1 ajoute les réponses progressives, Stop et la gestion des conversations de la session. L’historique persistant reste prévu.
 
 - [x] Chat texte avec pièce jointe facultative, choix du modèle et quatre profils de connexion.
 - [x] Catalogue consultable sans serveur. Les modèles et leurs poids restent à installer séparément.

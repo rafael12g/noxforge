@@ -13,3 +13,5 @@ Only use loopback ports owned by a trusted server. The v1 adapter filters cloud-
 ## Browser preview
 
 The GUI binds to a random IPv4 loopback port and checks the session token, Origin and Host for API calls. Keep the printed URL private. Do not expose the port through a proxy. Use only a trusted browser and local server. Close the terminal server with Ctrl+C after use. Exported JSON contains system and model details. Review it before sharing.
+
+Chat exports include attachments and messages in plain text. Delete removes a conversation from the active tab only. It cannot remove downloads or server logs. Stop cancels the browser request. Backend computation can continue until the server detects disconnection.
