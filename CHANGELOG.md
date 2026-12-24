@@ -2,7 +2,7 @@
 
 Changes on main are previews until a tag and release notes are published. [Roadmap](ROADMAP.md)
 
-## Unreleased · Two-pass comparison
+## 0.1.0 · Two-pass comparison
 
 - Try `python noxforge.py demo` with bundled synthetic data. No model or server required.
 - Compare matching Protocol 1 reports in reverse thread order. Validate counters, report changes and flag inconclusive runs.

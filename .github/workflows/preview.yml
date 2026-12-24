@@ -1,0 +1,35 @@
+name: Package preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest -q && python3 noxforge.py demo
+  publish:
+    needs: verify
+    if: github.repository == 'rafael12g/noxforge' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish immutable preview version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git archive --prefix=noxforge-0.1.0/ --format=zip -o noxforge-0.1.0.zip HEAD -- '*.py' '*.md' LICENSE examples banner.svg media
+          sha256sum noxforge-0.1.0.zip > SHA256SUMS
+          gh release create v0.1.0 noxforge-0.1.0.zip SHA256SUMS --target "$GITHUB_SHA" --prerelease --title 'NoxForge 0.1.0 · Two-pass benchmarks' --notes-file RELEASE.md
+          gh release view v0.1.0 --json url,assets

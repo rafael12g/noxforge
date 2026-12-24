@@ -1,6 +1,13 @@
 ![NoxForge — Which settings work on your machine?](banner.svg)
 
 <p align="center">
+<a href="https://github.com/rafael12g/noxforge/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/rafael12g/noxforge?style=flat-square&amp;color=9dffe2"></a>
+<a href="https://github.com/rafael12g/noxforge/forks"><img alt="Forks" src="https://img.shields.io/github/forks/rafael12g/noxforge?style=flat-square&amp;color=b6adff"></a>
+<a href="https://github.com/rafael12g/noxforge"><img alt="Star NoxForge" src="https://img.shields.io/badge/%E2%98%85-Star%20NoxForge-9dffe2?style=for-the-badge"></a>
+</p>
+
+
+<p align="center">
   <a href="https://github.com/rafael12g/noxforge/actions/workflows/tests.yml"><img alt="CLI tests" src="https://github.com/rafael12g/noxforge/actions/workflows/tests.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-9dffe2?style=flat-square"></a>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-b6adff?style=flat-square">
@@ -16,6 +23,8 @@ NoxForge is a free Python CLI for local AI. Run a model with several thread coun
 
 **CLI preview** · Standard library only · No account · No automatic uploads
 
+**[Download the preview](https://github.com/rafael12g/noxforge/releases/tag/v0.1.0)** · [GIF](media/demo.gif)
+
 ## Try it without a model
 
 With Git and Python 3.10 or later, run the following. Substitute `py` on Windows or `python3` on Linux and macOS if needed.
@@ -25,6 +34,8 @@ git clone https://github.com/rafael12g/noxforge.git
 cd noxforge
 python noxforge.py demo
 ```
+
+![NoxForge CLI · demo](media/demo.gif)
 
 **Synthetic example** · Three samples per setting and pass. Values are median generated tokens per second.
 
@@ -87,3 +98,12 @@ These are four connection profiles across two API formats. CI exercises simulate
 [Contribution guide](CONTRIBUTING.md) · [Community guidelines](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Apache 2.0](LICENSE)
 
 NoxForge distributes code and synthetic examples. Models, engines and datasets have their own licenses.
+
+## Contributors
+
+If this helps you, click **Star** at the top of the repository.
+
+<a href="https://github.com/rafael12g"><img src="https://github.com/rafael12g.png?size=80" width="56" alt="rafael12g"></a>
+<a href="https://github.com/zakehowell"><img src="https://github.com/zakehowell.png?size=80" width="56" alt="zakehowell"></a>
+
+[GitHub contributors](https://github.com/rafael12g/noxforge/graphs/contributors)

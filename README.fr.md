@@ -1,5 +1,12 @@
 ![NoxForge — Quels réglages fonctionnent sur ton ordinateur ?](banner.svg)
 
+<p align="center">
+<a href="https://github.com/rafael12g/noxforge/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/rafael12g/noxforge?style=flat-square&amp;color=9dffe2"></a>
+<a href="https://github.com/rafael12g/noxforge/forks"><img alt="Forks" src="https://img.shields.io/github/forks/rafael12g/noxforge?style=flat-square&amp;color=b6adff"></a>
+<a href="https://github.com/rafael12g/noxforge"><img alt="Star NoxForge" src="https://img.shields.io/badge/%E2%98%85-Star%20NoxForge-9dffe2?style=for-the-badge"></a>
+</p>
+
+
 <p align="center"><b><a href="README.md">English</a> · <a href="ROADMAP.md#français">Feuille de route</a> · <a href="MODELS.md">Catalogue</a> · <a href="SUPPORT.md">Compatibilité</a> · <a href="CONTRIBUTING.md">Contribuer</a></b></p>
 
 # Ton IA répond-elle plus vite avec quatre ou huit threads ?
@@ -7,6 +14,8 @@
 NoxForge te permet de tester plusieurs réglages sur ton PC et de vérifier si le même réglage reste en tête quand tu inverses l’ordre des essais. Tu peux aussi discuter avec un modèle local et lui joindre un fichier texte.
 
 **Version préliminaire en terminal** · Gratuit · Sans compte · Sans envoi automatique de résultats
+
+**[Télécharger la préversion](https://github.com/rafael12g/noxforge/releases/tag/v0.1.0)** · [GIF](media/demo.gif)
 
 ## Essayer sans IA ni GPU
 
@@ -17,6 +26,8 @@ git clone https://github.com/rafael12g/noxforge.git
 cd noxforge
 py noxforge.py demo
 ```
+
+![NoxForge CLI · demo](media/demo.gif)
 
 **Exemple fictif** · Trois mesures par réglage et par passage. Les vitesses sont des médianes en tokens générés par seconde.
 
@@ -65,3 +76,12 @@ Tu peux retirer `--file README.fr.md` pour discuter sans pièce jointe. Tape `/q
 Le [catalogue](MODELS.md) répertorie les pistes dans 30 catégories. La commande `models` affiche les identifiants disponibles sur le serveur. Aucune IA n’est livrée dans le dépôt.
 
 [Feuille de route et critères de validation](ROADMAP.md#français) · [Protocole](BENCHMARKS.md) · [Contributions en français acceptées](CONTRIBUTING.md) · [Sécurité](SECURITY.md) · [Licence Apache 2.0](LICENSE)
+
+## Contributeurs
+
+Si le projet t’aide, clique sur **Star** en haut du dépôt.
+
+<a href="https://github.com/rafael12g"><img src="https://github.com/rafael12g.png?size=80" width="56" alt="rafael12g"></a>
+<a href="https://github.com/zakehowell"><img src="https://github.com/zakehowell.png?size=80" width="56" alt="zakehowell"></a>
+
+[GitHub contributors](https://github.com/rafael12g/noxforge/graphs/contributors)
