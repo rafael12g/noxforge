@@ -29,7 +29,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          git archive --prefix=noxforge-0.2.2/ --format=zip -o noxforge-0.2.2.zip HEAD -- '*.py' '*.md' LICENSE examples results banner.svg media ui.html Start.cmd
-          sha256sum noxforge-0.2.2.zip > SHA256SUMS
-          gh release create v0.2.2 noxforge-0.2.2.zip SHA256SUMS --target "$GITHUB_SHA" --prerelease --title 'NoxForge 0.2.2 · System checks and saved chats' --notes-file RELEASE.md
-          gh release view v0.2.2 --json url,assets
+          git archive --prefix=noxforge-0.2.3/ --format=zip -o noxforge-0.2.3.zip HEAD -- '*.py' '*.md' LICENSE examples results banner.svg media ui.html Start.cmd Start-SSD.cmd
+          sha256sum noxforge-0.2.3.zip > SHA256SUMS
+          gh release create v0.2.3 noxforge-0.2.3.zip SHA256SUMS --target "$GITHUB_SHA" --prerelease --title 'NoxForge 0.2.3 · Portable model library' --notes-file RELEASE.md
+          gh release view v0.2.3 --json url,assets

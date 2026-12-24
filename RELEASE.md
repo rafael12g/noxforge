@@ -1,19 +1,12 @@
-# NoxForge 0.2.2 · System checks and saved chats
+# NoxForge 0.2.3 · Portable library preview
 
-Download **noxforge-0.2.2.zip** below and extract the entire folder. Python 3.10+ and a browser are required. No pip dependencies or model download are needed to explore the recorded benchmark.
+Download **noxforge-0.2.3.zip**. Extract the full archive onto your SSD. Start **Start-SSD.cmd** on Windows or run `python3 gui.py --portable` in the extracted folder. Python 3.10+ and a browser required.
 
-- **Windows** — double-click Start.cmd or run `py gui.py` from PowerShell.
-- **macOS / Linux** — run `python3 gui.py` from the extracted directory.
-- Keep the terminal open. If the browser does not open, use the private URL printed there. Stop the server with Ctrl+C.
+- Search and filter local files, see storage by collection and export a relative inventory.
+- Save chosen conversations on the drive in Workspace. Standard launch keeps the existing home-folder database separate. Both use unencrypted SQLite.
+- Try the illustrative library without a download of model weights. Existing chat and benchmarks remain available.
+- Inspect an existing directory with `python noxforge.py inventory PATH`.
 
-The first chart shows a measured GitHub Actions reference. Start Ollama with an installed text model to run your own 1 vs 2 thread benchmark. Export both JSON reports before refreshing the page. Models and Chat also support local llama.cpp, LM Studio and vLLM servers on their default ports.
+The inventory counts files, including shards. It does not install engines, evaluate model safety or start inference. Keep filenames and chats private.
 
-English browser interface. Unsaved chats stay in client memory. Your chosen engine receives the conversation and attachment and can log or forward requests. Replies stream progressively. Stop cancels the browser request and restores the draft. The engine may keep computing until it detects disconnection. Switch between chats in this tab, export a JSON copy or delete a conversation. Reloading clears unsaved changes. Command-line tools remain available via `python noxforge.py --help`.
-
-[Preview the dashboard](https://github.com/rafael12g/noxforge/blob/main/media/dashboard.png) · [Report an issue](https://github.com/rafael12g/noxforge/issues/new/choose)
-
-[Live Ollama check](https://github.com/rafael12g/noxforge/actions/runs/51623720389) · [Browser interaction tests](https://github.com/rafael12g/noxforge/actions/runs/51623900416)
-
-**System** shows CPU, logical processors, total RAM, graphics names and missing files. The same check is available as `python noxforge.py doctor`. VRAM and active GPU offload are not measured.
-
-**Save locally** stores a snapshot with attachments in unencrypted SQLite under your home folder. Use **Saved** to resume or remove snapshots. Saving again creates a separate copy. No automatic chat persistence.
+[Setup and upgrades](https://github.com/rafael12g/noxforge/blob/main/PORTABLE.md) · [Français](https://github.com/rafael12g/noxforge/blob/main/README.fr.md)

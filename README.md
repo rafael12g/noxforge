@@ -1,18 +1,20 @@
-# NoxForge
+# NoxForge · A portable library for local AI
 
-**[Download NoxForge 0.2.2 for Windows, Linux and macOS](https://github.com/rafael12g/noxforge/releases/download/v0.2.2/noxforge-0.2.2.zip)** · [Français](README.fr.md) · [Release notes](RELEASE.md)
+Move your collection between computers without rebuilding a list of drive paths. Find model files, see what takes up space and keep selected chats on the same SSD.
 
-Benchmark local AI in your browser. Compare generation speed across CPU settings, inspect every sample and chat with your own models.
+**[Download 0.2.3](https://github.com/rafael12g/noxforge/releases/download/v0.2.3/noxforge-0.2.3.zip)** · [SSD guide](PORTABLE.md) · [Français](README.fr.md) · [Roadmap](ROADMAP.md)
 
-![NoxForge benchmark lab showing the recorded CPU reference on GitHub Actions](media/dashboard.png)
+![NoxForge model library displaying the built-in illustrative collection](media/library.png)
 
-**Get started** — Extract the complete ZIP with Python 3.10+ installed. Double-click **Start.cmd** on Windows or run `python3 gui.py` on macOS and Linux. Keep the terminal open. Stop with Ctrl+C.
+### Try it without a GPU or model
 
-Explore the reference without a model. Choose **Models** to connect to a running local engine or **New benchmark** to run 24 Ollama requests. **Export** saves both reports. Refreshing clears the current session.
+1. Extract the ZIP onto a trusted drive. The host needs Python 3.10+ and a browser.
+2. Open **Start-SSD.cmd** on Windows or run `python3 gui.py --portable` on macOS and Linux.
+3. Choose **Try demo** for the fictional sizes and files pictured above. For your own collection, place weights in **Models** beside gui.py, then choose **Rescan**.
 
-**New in 0.2.2** — Open **System** or run `python noxforge.py doctor` for offline hardware checks. **Save locally** stores a copy including attachments in unencrypted SQLite. Open **Saved** to resume or remove it. Only saved copies survive refresh.
+**Library** shows files. **Models** lists IDs served by an already running local engine. Direct launch from weights is still planned. **Save locally** writes a plain-text SQLite snapshot to Workspace in portable mode. Standard launch keeps the original home-folder location.
 
-**Live chat** — Enter sends, Shift+Enter adds a line. Stop interrupts the reply and restores your draft. Switch, export or delete chats in this tab. JSON exports include attached text in plain text. Reloading clears the session.
+**[Try the drive move test](https://github.com/rafael12g/noxforge/issues/new?template=portable.md)** — Create an empty Models/Chat/test.gguf, stop NoxForge, rename the application folder and restart. Does the file still show up? Reports from older laptops and removable drives are especially welcome.
 
 <p align="center">
 <a href="https://github.com/rafael12g/noxforge/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/rafael12g/noxforge?style=flat-square&amp;color=9dffe2"></a>
@@ -37,7 +39,7 @@ NoxForge is a free Python toolkit for local AI. Run a model with several thread 
 
 **Browser and CLI preview** · Standard library only · No account · No automatic uploads
 
-**[Download the preview](https://github.com/rafael12g/noxforge/releases/tag/v0.2.2)** · [GIF](media/demo.gif)
+**[Download the preview](https://github.com/rafael12g/noxforge/releases/tag/v0.2.3)** · [GIF](media/demo.gif)
 
 ## Try it without a model
 
@@ -98,10 +100,10 @@ These are four connection profiles across two API formats. CI exercises simulate
 
 | Horizon | What you will be able to do |
 |---|---|
-| **Now** | Chat, search the [30-category atlas](MODELS.md), measure Ollama and compare two sweeps |
+| **Now** | Portable inventory, chat, search the [30-category atlas](MODELS.md), measure Ollama and compare two sweeps |
 | **Next** | Reproduce results on real engines, import llama-bench measurements and distinguish prompt speed from generation |
 | **Then** | Compare CPU/GPU configurations, choose a profile in a desktop chat and inspect PDFs and screenshots |
-| **Long term** | Carry models and searchable references on an SSD, exchange opt-in hardware profiles and route tasks to specialist tools |
+| **Long term** | Search offline references on the SSD, exchange opt-in hardware profiles and route tasks to specialist tools |
 
 [Milestones and acceptance tests](ROADMAP.md) · [Design decisions](DESIGN.md) · [Change log](CHANGELOG.md)
 

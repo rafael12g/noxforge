@@ -19,3 +19,7 @@ Chat exports include attachments and messages in plain text. Delete removes a co
 ## Saved snapshots
 
 The GUI writes only when you choose Save locally or delete a saved copy. The SQLite database at `~/.noxforge/chats.sqlite3` stores the title, timestamp, model, engine, messages and attached text **without encryption**. Anyone with access to that account or its backups may read them. Closing a tab does not erase snapshots. Deleting a snapshot does not purge open copies, downloads, engine logs or backups. Do not rely on deletion for forensic erasure.
+
+## SSD mode
+
+With --portable the snapshot database is Workspace/chats.sqlite3 beside gui.py instead of the home directory. Only use trusted drives and machines. The inventory export contains relative filenames and volume capacity. It never grants permission to run a file. Never load unknown checkpoints solely because they appear in the list.

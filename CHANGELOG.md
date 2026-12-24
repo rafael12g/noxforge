@@ -2,6 +2,12 @@
 
 Changes on main are previews until a tag and release notes are published. [Roadmap](ROADMAP.md)
 
+## 0.2.3 · Portable library
+
+- Scan Models by relative path, inspect file sizes and filter eight formats.
+- Keep manual chat snapshots beside the app with --portable.
+- Try a clearly labeled sample collection offline.
+
 ## 0.2.2 · System checks and saved chats
 
 - System and doctor show local CPU, RAM, graphics names and missing resources.

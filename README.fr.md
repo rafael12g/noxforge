@@ -1,18 +1,20 @@
-# NoxForge
+# NoxForge · Ta bibliothèque IA sur SSD
 
-**[Télécharger NoxForge 0.2.2 pour Windows, Linux et macOS](https://github.com/rafael12g/noxforge/releases/download/v0.2.2/noxforge-0.2.2.zip)** · [English](README.md) · [Feuille de route](ROADMAP.md#français)
+Retrouve tes modèles après un changement de PC ou de lettre de lecteur. Explore les fichiers, vérifie la place disponible et conserve les conversations choisies sur le même disque.
 
-Compare les performances de ton IA et discute avec tes modèles dans une interface locale. La première vue montre un test CPU réel sur une machine GitHub.
+**[Télécharger la v0.2.3](https://github.com/rafael12g/noxforge/releases/download/v0.2.3/noxforge-0.2.3.zip)** · [Guide SSD](PORTABLE.md#français) · [English](README.md) · [Feuille de route](ROADMAP.md#français)
 
-![Interface NoxForge, comparaison de deux passages sur CPU](media/dashboard.png)
+![Bibliothèque NoxForge avec fichiers et tailles de démonstration](media/library.png)
 
-**Démarrage** — Extrais tout le ZIP avec Python 3.10+ installé. Sous Windows, double-clique sur **Start.cmd**. Sous Linux et macOS, lance `python3 gui.py`. Garde le terminal ouvert. L’interface en anglais s’ouvre dans le navigateur. Aucun modèle requis pour explorer les données. Ctrl+C arrête le serveur.
+### Essayer sans GPU ni modèle
 
-Depuis **Models**, sélectionne un serveur local déjà lancé puis un modèle pour discuter. **New benchmark** lance 24 requêtes Ollama. Utilise **Export** pour récupérer les deux fichiers avant d’actualiser. Le chat reste en mémoire pendant la session.
+1. Extrais le ZIP sur ton SSD. Prévois Python 3.10+ et un navigateur sur le PC.
+2. Sous Windows, ouvre **Start-SSD.cmd**. Sous Linux ou macOS, lance `python3 gui.py --portable`.
+3. Clique sur **Try demo** pour voir les données fictives de la capture. Pour tes fichiers, place les poids dans **Models** à côté de gui.py puis clique sur **Rescan**.
 
-**Nouveau en 0.2.2** — Ouvre **System** ou lance `py noxforge.py doctor` pour identifier ton matériel sans serveur. **Save locally** écrit une copie non chiffrée dans SQLite, pièces jointes comprises. Ouvre **Saved** pour la reprendre ou la supprimer. Seules les copies enregistrées survivent au rechargement.
+**Library** affiche les fichiers. **Models** liste les modèles servis par un moteur local déjà lancé. NoxForge ne charge pas encore directement les poids du SSD. **Save locally** conserve une copie en clair dans Workspace. Le lancement classique garde tes sauvegardes sur le PC.
 
-**Chat en direct** — Entrée envoie le message, Maj+Entrée insère une ligne. Stop interrompt l’affichage et garde ton brouillon. Tu peux reprendre, exporter ou supprimer les conversations de cet onglet. Le JSON exporté inclut les pièces jointes en texte clair. Un rechargement efface la session.
+**[Test communautaire](https://github.com/rafael12g/noxforge/issues/new?template=portable.md)** — Crée un fichier vide Models/Chat/test.gguf, arrête NoxForge, renomme le dossier de l’application et relance-le. Le fichier apparaît-il toujours ? Les retours en français sont bienvenus.
 
 <p align="center">
 <a href="https://github.com/rafael12g/noxforge/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/rafael12g/noxforge?style=flat-square&amp;color=9dffe2"></a>
@@ -29,7 +31,7 @@ NoxForge te permet de tester plusieurs réglages sur ton PC et de vérifier si l
 
 **Préversion web et terminal** · Gratuit · Sans compte · Sans envoi automatique de résultats
 
-**[Télécharger la préversion](https://github.com/rafael12g/noxforge/releases/tag/v0.2.2)** · [GIF](media/demo.gif)
+**[Télécharger la préversion](https://github.com/rafael12g/noxforge/releases/tag/v0.2.3)** · [GIF](media/demo.gif)
 
 ## Essayer sans IA ni GPU
 
@@ -84,10 +86,10 @@ Tu peux retirer `--file README.fr.md` pour discuter sans pièce jointe. Tape `/q
 
 | Priorité | Objectif |
 |---|---|
-| Aujourd’hui | Chat, comparaison de mesures et catalogue consultable avec `py noxforge.py catalog vision` |
+| Aujourd’hui | Bibliothèque portable, chat, comparaison de mesures et catalogue consultable avec `py noxforge.py catalog vision` |
 | Prochaine étape | Vérifier les quatre profils sur de vraies machines et importer les mesures de llama-bench |
 | Ensuite | Optimiser les réglages CPU/GPU, ajouter une interface graphique, les PDF et les images |
-| À terme | Bibliothèque sur SSD, recherche documentaire hors ligne, profils communautaires et outils multimédias |
+| À terme | Recherche documentaire hors ligne, profils communautaires et outils multimédias |
 
 Le [catalogue](MODELS.md) répertorie les pistes dans 30 catégories. La commande `models` affiche les identifiants disponibles sur le serveur. Aucune IA n’est livrée dans le dépôt.
 
