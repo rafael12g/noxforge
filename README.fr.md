@@ -1,6 +1,6 @@
 # NoxForge
 
-**[Télécharger NoxForge 0.2.1 pour Windows, Linux et macOS](https://github.com/rafael12g/noxforge/releases/download/v0.2.1/noxforge-0.2.1.zip)** · [English](README.md) · [Feuille de route](ROADMAP.md#français)
+**[Télécharger NoxForge 0.2.2 pour Windows, Linux et macOS](https://github.com/rafael12g/noxforge/releases/download/v0.2.2/noxforge-0.2.2.zip)** · [English](README.md) · [Feuille de route](ROADMAP.md#français)
 
 Compare les performances de ton IA et discute avec tes modèles dans une interface locale. La première vue montre un test CPU réel sur une machine GitHub.
 
@@ -9,6 +9,8 @@ Compare les performances de ton IA et discute avec tes modèles dans une interfa
 **Démarrage** — Extrais tout le ZIP avec Python 3.10+ installé. Sous Windows, double-clique sur **Start.cmd**. Sous Linux et macOS, lance `python3 gui.py`. Garde le terminal ouvert. L’interface en anglais s’ouvre dans le navigateur. Aucun modèle requis pour explorer les données. Ctrl+C arrête le serveur.
 
 Depuis **Models**, sélectionne un serveur local déjà lancé puis un modèle pour discuter. **New benchmark** lance 24 requêtes Ollama. Utilise **Export** pour récupérer les deux fichiers avant d’actualiser. Le chat reste en mémoire pendant la session.
+
+**Nouveau en 0.2.2** — Ouvre **System** ou lance `py noxforge.py doctor` pour identifier ton matériel sans serveur. **Save locally** écrit une copie non chiffrée dans SQLite, pièces jointes comprises. Ouvre **Saved** pour la reprendre ou la supprimer. Seules les copies enregistrées survivent au rechargement.
 
 **Chat en direct** — Entrée envoie le message, Maj+Entrée insère une ligne. Stop interrompt l’affichage et garde ton brouillon. Tu peux reprendre, exporter ou supprimer les conversations de cet onglet. Le JSON exporté inclut les pièces jointes en texte clair. Un rechargement efface la session.
 
@@ -27,7 +29,7 @@ NoxForge te permet de tester plusieurs réglages sur ton PC et de vérifier si l
 
 **Préversion web et terminal** · Gratuit · Sans compte · Sans envoi automatique de résultats
 
-**[Télécharger la préversion](https://github.com/rafael12g/noxforge/releases/tag/v0.2.1)** · [GIF](media/demo.gif)
+**[Télécharger la préversion](https://github.com/rafael12g/noxforge/releases/tag/v0.2.2)** · [GIF](media/demo.gif)
 
 ## Essayer sans IA ni GPU
 

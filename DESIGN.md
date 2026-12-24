@@ -24,6 +24,7 @@ The Python standard library is enough for the client. A running model server is 
 
 | Command | Input | Network from the CLI | Persistent writes |
 |---|---|---|---|
+| doctor | Local system information and bundled paths | None | None requested |
 | demo, catalog | Bundled files | None | None requested |
 | summary, compare | User-selected JSON | None | None requested |
 | models | Server selection | IPv4 loopback | None requested |

@@ -68,3 +68,11 @@ Future adapters under review include MLX, ONNX Runtime, OpenVINO, Transformers, 
 A comparison marked **inconclusive** is a valid result. Repeat with stable power and cooling, then report both outcomes. Un classement instable mérite aussi un retour.
 
 For help, [open an issue](https://github.com/rafael12g/noxforge/issues/new/choose) with your OS, Python version, exact command and sanitized error. Questions in French are welcome. [Bench protocol](BENCHMARKS.md) · [Roadmap](ROADMAP.md)
+
+## System and Saved / Matériel et conversations
+
+Run `python noxforge.py doctor` or open System. Windows uses local PowerShell CIM queries. Linux reads system counters and uses lspci when present. macOS uses sysctl and system_profiler. Unknown fields can mean a utility is missing. Total system memory is neither free memory nor dedicated VRAM. A listed adapter is not proof of GPU acceleration.
+
+In Chat, finish a turn and select Save locally. Confirm only if the conversation and files can be stored in plain text. Open Saved → Resume copy to continue. Changes require a new save. Close chat affects only the open session. Delete saved copy affects only the selected snapshot.
+
+Sous Windows, le fichier SQLite se trouve dans `%USERPROFILE%\\.noxforge\\chats.sqlite3`. La sauvegarde reste sur le PC même si le logiciel est lancé depuis un SSD externe. Chaque sauvegarde crée une copie indépendante. Aucun enregistrement automatique.

@@ -2,6 +2,11 @@
 
 Changes on main are previews until a tag and release notes are published. [Roadmap](ROADMAP.md)
 
+## 0.2.2 · System checks and saved chats
+
+- System and doctor show local CPU, RAM, graphics names and missing resources.
+- Save a conversation manually, reopen a copy after a restart or remove it from SQLite.
+
 ## 0.2.1 · Streaming chat
 
 - Stream Ollama and local v1 text into the browser. Stop discards the partial turn and keeps the draft.
