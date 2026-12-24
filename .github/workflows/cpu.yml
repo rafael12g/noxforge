@@ -1,0 +1,35 @@
+name: CPU reference
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cpu.yml']
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run two CPU sweeps
+        run: |
+          set -eu
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama:latest
+          curl --retry 15 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:11434/api/version
+          docker exec ollama ollama pull qwen2.5:0.5b > /dev/null 2>&1
+          docker exec ollama ollama show qwen2.5:0.5b
+          lscpu | head -18
+          python3 noxforge.py bench qwen2.5:0.5b --threads 1 2 --runs 5 --out forward.json
+          python3 noxforge.py bench qwen2.5:0.5b --threads 2 1 --runs 5 --out reverse.json
+          docker exec ollama ollama ps
+          python3 noxforge.py compare forward.json reverse.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -c 'import json; [print("SWEEP",json.dumps(json.load(open(p)))) for p in ("forward.json","reverse.json")]'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpu-sweeps
+          path: |
+            forward.json
+            reverse.json
