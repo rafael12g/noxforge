@@ -7,7 +7,7 @@
 </style>
 <aside><div class="logo"><svg viewBox="0 0 38 38" fill="none" stroke="#90f1dc" stroke-width="2"><ellipse cx="19" cy="19" rx="18" ry="9" transform="rotate(-45 19 19)"/><ellipse cx="19" cy="19" rx="18" ry="9" stroke="#b09bff" transform="rotate(45 19 19)"/><circle cx="19" cy="19" r="3" fill="#90f1dc"/></svg>NoxForge</div><small>WORKSPACE</small>
 <nav><button class="active" data-page="lab"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 16V9M10 16V3M17 16V6"/></svg>Benchmarks</button><button data-page="chat"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3H17V14H9L4 18V14H3Z"/></svg>Chat</button><button data-page="library"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6L10 2L18 6L10 10ZM2 10L10 14L18 10M2 14L10 18L18 14"/></svg>Models</button></nav>
-<footer>NoxForge &nbsp; v0.2.0<br><br>Local browser preview</footer></aside>
+<footer>NoxForge &nbsp; v0.2.1<br><br>Local browser preview</footer></aside>
 <main><header><span>Workspace &nbsp; / &nbsp; <b id="crumb">Benchmarks</b></span><span><i class="dot"></i>Local session</span></header>
 <div id="notice" role="status"></div>
 <section id="lab">
@@ -25,8 +25,8 @@
 <section id="library" hidden><div class="title"><h1 id="heading">Local models</h1><p id="hint"></p></div>
 <div class="panel"><div class="controls"><select id="engine" aria-label="Engine"><option value="ollama">Ollama</option><option>llama.cpp</option><option value="lmstudio">LM Studio</option><option>vllm</option></select><button id="refresh">Refresh models</button></div><div id="models"></div></div></section>
 <section id="chat" hidden><div class="row title"><div><h1>Local chat</h1><p id="current">Select a model to begin</p></div><div class="controls"><button id="choose">Choose model</button><button id="clear">New chat</button></div></div>
-<div class="panel"><div id="turns"></div><textarea id="message" placeholder="Ask your local model…" aria-label="Message"></textarea>
-<div class="row"><input type="file" id="file" aria-label="Attach UTF-8 text"><button class="accent" id="send">Send ↑</button></div><p class="sub">UTF-8 text up to 16 KiB. Your local server receives the conversation and attached text on each turn.</p></div></section></main>
+<div class="panel"><div class="row" style="margin-bottom:18px"><select id="sessions" aria-label="Session chats" style="max-width:100%"></select><div class="controls"><button id="save">Export chat</button><button id="erase">Delete chat</button></div></div><div id="turns"></div><textarea id="message" placeholder="Ask your local model…" aria-label="Message"></textarea>
+<div class="row"><input type="file" id="file" aria-label="Attach UTF-8 text"><button id="stop" hidden>■ Stop</button><button class="accent" id="send">Send ↑</button></div><p class="sub">Enter sends · Shift+Enter for a new line. Chats clear on refresh. UTF-8 text up to 16 KiB. Your local server receives the conversation and attached text on each turn.</p></div></section></main>
 <script>
 const $=id=>document.getElementById(id),token=location.hash.slice(1);
 let reports, mode=0, selected, historyTurns=[], run=false, busy=false;
@@ -112,11 +112,77 @@ for(let b of document.querySelectorAll('nav button'))b.onclick=()=>{if(!busy)b.d
 $('refresh').onclick=$('engine').onchange=list;
 $('new').onclick=()=>{if(!busy)library(true)};
 $('choose').onclick=()=>{if(!busy)library()};
-function reset(){historyTurns=[];$('turns').replaceChildren();$('file').value=$('message').value=''}
+const chats=[];
+let active=null, controller=null;
+function bubble(role,content){
+ const row=document.createElement('article'),label=document.createElement('b'),text=document.createTextNode(content);
+ label.textContent=role==='user'?'You':selected.model;
+ row.append(label,text);$('turns').append(row);
+ $('turns').scrollTop=$('turns').scrollHeight;
+ return text;
+}
+function menu(){
+ $('sessions').replaceChildren();
+ chats.forEach((c,i)=>{
+  const o=document.createElement('option');
+  o.textContent=(i+1)+' · '+c.model+' · '+(c.title||'New chat');
+  o.value=i;o.selected=c===active;$('sessions').append(o);
+ });
+ for(const key of ['sessions','erase','save'])$(key).disabled=!active;
+}
+function openChat(c){
+ active=c;selected=c?{engine:c.engine,model:c.model}:null;
+ historyTurns=c?c.turns:[];
+ $('turns').replaceChildren();$('file').value=$('message').value='';
+ $('current').textContent=c?c.engine+' · '+c.model:'Select a model to begin';
+ for(const t of historyTurns)bubble(t.role,t.content);
+ menu();page('chat');
+}
+function reset(){
+ if(!selected)return library();
+ const c={...selected,turns:[],title:''};chats.push(c);openChat(c);
+}
+$('sessions').onchange=()=>openChat(chats[Number($('sessions').value)]);
 $('clear').onclick=()=>{if(!busy)reset()};
+$('erase').onclick=()=>{
+ if(!busy&&active&&confirm('Delete this conversation from this tab?')){
+  chats.splice(chats.indexOf(active),1);openChat(chats[chats.length-1]||null);
+ }
+};
+$('save').onclick=()=>{
+ if(!active||!confirm('Export includes messages and attached text. Save locally?'))return;
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(active,null,2)],{type:'application/json'}));
+ a.download='noxforge-chat.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+$('stop').onclick=()=>controller?.abort();
+$('message').onkeydown=e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('send').click()}
+};
+async function readReply(payload,signal,onText){
+ const response=await fetch('/api',{method:'POST',headers:{'X-Session':token,'Content-Type':'application/json'},body:JSON.stringify(payload),signal});
+ if(!response.ok)throw Error(response.status===403?'Reopen the original terminal link.':(await response.json()).error);
+ const reader=response.body.pipeThrough(new TextDecoderStream()).getReader();
+ let buffer='';
+ while(true){
+  const {value,done}=await reader.read();
+  if(done)throw Error('Connection interrupted.');
+  buffer+=value;
+  const lines=buffer.split('\n');buffer=lines.pop();
+  for(const line of lines){
+   const part=JSON.parse(line);
+   if(part.error)throw Error(part.error);
+   if(part.done)return;
+   onText(part.text);
+  }
+ }
+}
+menu();
 $('send').onclick=()=>task(async()=>{
  if(!selected)throw Error('Choose a model first.');
- let message=$('message').value.trim();if(!message)throw Error('Enter a message.');
+ const question=$('message').value.trim();
+ if(!question)throw Error('Enter a message.');
+ let message=question;
  const file=$('file').files[0];
  if(file){
  if(file.size>16384)throw Error('File exceeds 16 KiB.');
@@ -124,14 +190,27 @@ $('send').onclick=()=>task(async()=>{
  if(doc.includes('\0'))throw Error('Attach a text file.');
  message='Document:\n'+doc+'\nQuestion:\n'+message;
  }
+ controller=new AbortController();
+ const controls=['message','file','sessions','erase','save','send','clear','choose'];
+ controls.forEach(k=>$(k).disabled=true);
+ $('send').hidden=true;$('stop').hidden=false;
  $('notice').textContent='Waiting for the local model…';
- const reply=await api({...selected,op:'chat',history:historyTurns,message});
- $('notice').textContent='';
- for(let [role,content] of [['user',message],['assistant',reply]]){
- historyTurns.push({role,content});const row=document.createElement('article'),label=document.createElement('b');
- label.textContent=role==='user'?'You':selected.model;row.append(label,document.createTextNode(content));$('turns').append(row);
+ const q=bubble('user',message),answer=bubble('assistant','');
+ try{
+  await readReply({...selected,op:'stream',history:historyTurns,message},controller.signal,chunk=>{
+   $('notice').textContent='';answer.appendData(chunk);
+   $('turns').scrollTop=$('turns').scrollHeight;
+  });
+  historyTurns.push({role:'user',content:message},{role:'assistant',content:answer.data});
+  active.title ||= question.slice(0,42);
+  $('message').value=$('file').value='';
+ }catch(e){
+  q.parentNode.remove();answer.parentNode.remove();
+  throw Error(controller.signal.aborted?'Stopped. Your draft is ready to retry.':e.message);
+ }finally{
+  controller=null;controls.forEach(k=>$(k).disabled=false);
+  $('send').hidden=false;$('stop').hidden=true;menu();$('message').focus()
  }
- $('turns').scrollTop=$('turns').scrollHeight;$('message').value=$('file').value='';
 });
 task(async()=>display(await api({op:'reference'}),true));
 </script></html>

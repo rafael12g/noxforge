@@ -1,6 +1,18 @@
 import gui, threading
 from playwright.sync_api import sync_playwright
 from test_noxforge import Runtime, HTTPServer
+import time
+
+original = gui.stream_reply
+def delayed(port, model, messages):
+    if messages[-1]["content"] == "stop-test":
+        yield "partial"
+        time.sleep(2)
+        yield "late"
+    else:
+        yield from original(port, model, messages)
+
+gui.stream_reply = delayed
 srv=gui.server()
 mock=HTTPServer(('127.0.0.1',0),Runtime)
 mock.calls=[]
@@ -26,8 +38,24 @@ with sync_playwright() as pw:
  p.fill('#message','test')
  p.set_input_files('#file','README.md')
  p.click('#send')
- p.wait_for_selector('article:nth-child(2)')
+ p.wait_for_selector('article:nth-child(2):has-text("reply")')
  assert 'NoxForge' in mock.calls[-1]['messages'][0]['content']
+ p.fill("#message","stop-test")
+ p.press("#message","Enter")
+ p.wait_for_selector("article:has-text('partial')")
+ p.click("#stop")
+ p.wait_for_selector("#notice:has-text('Stopped')")
+ assert p.locator("article").count()==2
+ assert p.input_value("#message")=="stop-test"
+ p.click("#clear")
+ assert p.locator("article").count()==0
+ p.select_option("#sessions","0")
+ assert p.locator("article").count()==2
+ p.on("dialog",lambda d:d.accept())
+ with p.expect_download() as chat:p.click("#save")
+ assert chat.value.suggested_filename=="noxforge-chat.json"
+ p.click("#erase")
+ assert p.locator("#sessions option").count()==1
  p.click('button[data-page=lab]')
  p.click('#new')
  p.click('#models button')
