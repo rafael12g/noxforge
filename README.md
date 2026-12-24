@@ -1,4 +1,14 @@
-![NoxForge — Which settings work on your machine?](banner.svg)
+# NoxForge
+
+**[Download NoxForge 0.2.0 for Windows, Linux and macOS](https://github.com/rafael12g/noxforge/releases/download/v0.2.0/noxforge-0.2.0.zip)** · [Français](README.fr.md) · [Release notes](RELEASE.md)
+
+Benchmark local AI in your browser. Compare generation speed across CPU settings, inspect every sample and chat with your own models.
+
+![NoxForge benchmark lab showing the recorded CPU reference on GitHub Actions](media/dashboard.png)
+
+**Get started** — Extract the complete ZIP with Python 3.10+ installed. Double-click **Start.cmd** on Windows or run `python3 gui.py` on macOS and Linux. Keep the terminal open. Stop with Ctrl+C.
+
+Explore the reference without a model. Choose **Models** to connect to a running local engine or **New benchmark** to run 24 Ollama requests. **Export** saves both reports. Refreshing clears the current session.
 
 <p align="center">
 <a href="https://github.com/rafael12g/noxforge/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/rafael12g/noxforge?style=flat-square&amp;color=9dffe2"></a>
@@ -17,13 +27,13 @@
   <b><a href="README.fr.md">Français</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="MODELS.md">Model atlas</a> · <a href="SUPPORT.md">Engine support</a> · <a href="CONTRIBUTING.md">Contribute</a></b>
 </p>
 
-# Are eight threads actually faster than four?
+## Are eight threads actually faster than four?
 
-NoxForge is a free Python CLI for local AI. Run a model with several thread counts, reverse the order and find out whether the same setting still leads. Turn the result into a Markdown table you can share without publishing your raw report.
+NoxForge is a free Python toolkit for local AI. Run a model with several thread counts, reverse the order and find out whether the same setting still leads. Turn the result into a Markdown table you can share without publishing your raw report.
 
-**CLI preview** · Standard library only · No account · No automatic uploads
+**Browser and CLI preview** · Standard library only · No account · No automatic uploads
 
-**[Download the preview](https://github.com/rafael12g/noxforge/releases/tag/v0.1.0)** · [GIF](media/demo.gif)
+**[Download the preview](https://github.com/rafael12g/noxforge/releases/tag/v0.2.0)** · [GIF](media/demo.gif)
 
 ## Try it without a model
 

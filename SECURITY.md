@@ -9,3 +9,7 @@ No automatic report upload or chat storage is implemented in the client. Termina
 ## Local v1 profiles
 
 Only use loopback ports owned by a trusted server. The v1 adapter filters cloud-labelled model IDs but cannot detect aliases, proxies or remote inference. Ollama metadata checks apply only to the native profile. Model discovery sends no file. Starting chat submits the selected document with the first question and resends history on later turns.
+
+## Browser preview
+
+The GUI binds to a random IPv4 loopback port and checks the session token, Origin and Host for API calls. Keep the printed URL private. Do not expose the port through a proxy. Use only a trusted browser and local server. Close the terminal server with Ctrl+C after use. Exported JSON contains system and model details. Review it before sharing.

@@ -1,4 +1,14 @@
-![NoxForge — Quels réglages fonctionnent sur ton ordinateur ?](banner.svg)
+# NoxForge
+
+**[Télécharger NoxForge 0.2.0 pour Windows, Linux et macOS](https://github.com/rafael12g/noxforge/releases/download/v0.2.0/noxforge-0.2.0.zip)** · [English](README.md) · [Feuille de route](ROADMAP.md#français)
+
+Compare les performances de ton IA et discute avec tes modèles dans une interface locale. La première vue montre un test CPU réel sur une machine GitHub.
+
+![Interface NoxForge, comparaison de deux passages sur CPU](media/dashboard.png)
+
+**Démarrage** — Extrais tout le ZIP avec Python 3.10+ installé. Sous Windows, double-clique sur **Start.cmd**. Sous Linux et macOS, lance `python3 gui.py`. Garde le terminal ouvert. L’interface en anglais s’ouvre dans le navigateur. Aucun modèle requis pour explorer les données. Ctrl+C arrête le serveur.
+
+Depuis **Models**, sélectionne un serveur local déjà lancé puis un modèle pour discuter. **New benchmark** lance 24 requêtes Ollama. Utilise **Export** pour récupérer les deux fichiers avant d’actualiser. Le chat reste en mémoire pendant la session.
 
 <p align="center">
 <a href="https://github.com/rafael12g/noxforge/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/rafael12g/noxforge?style=flat-square&amp;color=9dffe2"></a>
@@ -9,13 +19,13 @@
 
 <p align="center"><b><a href="README.md">English</a> · <a href="ROADMAP.md#français">Feuille de route</a> · <a href="MODELS.md">Catalogue</a> · <a href="SUPPORT.md">Compatibilité</a> · <a href="CONTRIBUTING.md">Contribuer</a></b></p>
 
-# Ton IA répond-elle plus vite avec quatre ou huit threads ?
+## Ton IA répond-elle plus vite avec quatre ou huit threads ?
 
 NoxForge te permet de tester plusieurs réglages sur ton PC et de vérifier si le même réglage reste en tête quand tu inverses l’ordre des essais. Tu peux aussi discuter avec un modèle local et lui joindre un fichier texte.
 
-**Version préliminaire en terminal** · Gratuit · Sans compte · Sans envoi automatique de résultats
+**Préversion web et terminal** · Gratuit · Sans compte · Sans envoi automatique de résultats
 
-**[Télécharger la préversion](https://github.com/rafael12g/noxforge/releases/tag/v0.1.0)** · [GIF](media/demo.gif)
+**[Télécharger la préversion](https://github.com/rafael12g/noxforge/releases/tag/v0.2.0)** · [GIF](media/demo.gif)
 
 ## Essayer sans IA ni GPU
 

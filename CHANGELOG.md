@@ -2,6 +2,12 @@
 
 Changes on main are previews until a tag and release notes are published. [Roadmap](ROADMAP.md)
 
+## 0.2.0 · Local web interface
+
+- Explore the measured reference and run paired Ollama benchmarks from the browser.
+- Select a local model and chat with an optional UTF-8 file.
+- Launch with Start.cmd or python gui.py. No extra runtime dependencies.
+
 ## 0.1.0 · Two-pass comparison
 
 - Try `python noxforge.py demo` with bundled synthetic data. No model or server required.

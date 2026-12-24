@@ -8,13 +8,15 @@
 
 ### Current preview
 
+The 0.2.0 browser preview brings forward model selection, chat and benchmark charts. Streaming, cancellation and persistent history remain on the desktop roadmap.
+
 - [x] Local text chat, one optional UTF-8 file and model selection through four server presets.
 - [x] Single-pass Ollama benchmark with raw counters and Markdown summary, including [community contribution #3](https://github.com/rafael12g/noxforge/pull/3).
 - [x] Offline demo and two-pass comparison. Reject inconsistent counters and flag overlapping results.
 - [x] Searchable planning catalog. No weight downloads or verified model ranking.
 - [ ] Document independent runs on physical machines.
 
-### Next milestone · 0.2 / Reproducibility
+### Next milestone · 0.2.x / Reproducibility
 
 | Work item | Evidence required to close it |
 |---|---|
@@ -48,13 +50,15 @@ Distributed inference on trusted machines, multi-agent workflows, isolated exten
 
 ### Disponible
 
+La préversion web 0.2.0 inclut les graphiques, le choix du modèle et le chat. Le streaming, l’arrêt de génération et l’historique persistant restent prévus.
+
 - [x] Chat texte avec pièce jointe facultative, choix du modèle et quatre profils de connexion.
 - [x] Catalogue consultable sans serveur. Les modèles et leurs poids restent à installer séparément.
 - [x] Mesure des threads sous Ollama, export JSON, tableau Markdown et comparaison aller-retour.
 - [x] Démonstration avec des données fictives, accessible sans modèle ni carte graphique.
 - [ ] Validation indépendante sur du matériel physique.
 
-### 0.2 · Prochaine étape
+### 0.2.x · Prochaine étape
 
 1. Obtenir [deux rapports reproductibles](https://github.com/rafael12g/noxforge/issues/2) sur des machines différentes, dont une en CPU seul. Conserver les essais peu concluants.
 2. Tester Ollama, llama.cpp, LM Studio et vLLM avec leurs versions exactes. Lister les modèles, joindre un fichier, poursuivre le dialogue et vérifier le comportement hors ligne.
