@@ -49,6 +49,8 @@ In this example every setting slowed down on the second pass. Four threads still
 
 ## Run it on your machine
 
+**[Real CPU run](results/README.md)** · Qwen2.5 0.5B Q4_K_M on a hosted AMD EPYC VM reached 57.57 and 57.82 tok/s with two requested threads. Both raw sweeps are available.
+
 Start [Ollama](https://ollama.com/) with a local text model. Run `python noxforge.py models` first. Replace `MODEL_ID` with an exact name from the list. Choose thread counts suitable for your CPU and keep the machine on the same power profile.
 
 ```sh

@@ -1,0 +1,90 @@
+{
+  "protocol": 1,
+  "model": "qwen2.5:0.5b",
+  "digest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+  "runtime": "0.40.25",
+  "os": "Linux",
+  "arch": "x86_64",
+  "logical_cpus": 4,
+  "options": {
+    "num_ctx": 2048,
+    "num_predict": 128,
+    "seed": 42,
+    "temperature": 0
+  },
+  "prompt": "List 50 common network protocols and briefly explain each one.",
+  "profiles": [
+    {
+      "threads": 1,
+      "median_tps": 37.03645834237544,
+      "samples": [
+        {
+          "tokens": 128,
+          "eval_ns": 3443419000,
+          "seconds": 3.4735009550000058,
+          "tps": 37.17235689296017
+        },
+        {
+          "tokens": 128,
+          "eval_ns": 3453155000,
+          "seconds": 3.483263704999999,
+          "tps": 37.06755126833287
+        },
+        {
+          "tokens": 128,
+          "eval_ns": 3490828000,
+          "seconds": 3.520524022999993,
+          "tps": 36.667518422563354
+        },
+        {
+          "tokens": 128,
+          "eval_ns": 3458355000,
+          "seconds": 3.488594999,
+          "tps": 37.01181631151226
+        },
+        {
+          "tokens": 128,
+          "eval_ns": 3456054000,
+          "seconds": 3.486099568,
+          "tps": 37.03645834237544
+        }
+      ]
+    },
+    {
+      "threads": 2,
+      "median_tps": 57.57256954923827,
+      "samples": [
+        {
+          "tokens": 128,
+          "eval_ns": 2219368000,
+          "seconds": 2.2403819499999997,
+          "tps": 57.67407658396444
+        },
+        {
+          "tokens": 128,
+          "eval_ns": 2260919000,
+          "seconds": 2.282035150999988,
+          "tps": 56.614146725291796
+        },
+        {
+          "tokens": 128,
+          "eval_ns": 2214915000,
+          "seconds": 2.2357817339999997,
+          "tps": 57.79002805976753
+        },
+        {
+          "tokens": 128,
+          "eval_ns": 2232749000,
+          "seconds": 2.2542591290000047,
+          "tps": 57.328432349538616
+        },
+        {
+          "tokens": 128,
+          "eval_ns": 2223281000,
+          "seconds": 2.2445468340000048,
+          "tps": 57.57256954923827
+        }
+      ]
+    }
+  ]
+}

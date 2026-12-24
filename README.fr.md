@@ -41,6 +41,8 @@ Ici, tous les réglages ralentissent au retour. Quatre threads restent devant. S
 
 ## Mesurer ton propre PC
 
+**[Mesure réelle sur CPU](results/README.md)** · Qwen2.5 0,5B Q4_K_M sur une VM AMD EPYC a atteint 57,57 et 57,82 tokens/s avec deux threads demandés. Les deux rapports sont disponibles.
+
 Lance Ollama avec un modèle texte installé. Repère son nom exact avec `py noxforge.py models`, puis remplace `MODEL_ID`. Adapte les nombres de threads au processeur. Garde le même mode d’alimentation, le même modèle et la même répartition CPU/GPU.
 
 ```powershell
