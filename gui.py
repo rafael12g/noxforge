@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import noxforge as nx
+import local_tools
 
 ROOT = Path(__file__).resolve().parent
 LOCK = threading.Lock()
@@ -60,6 +61,13 @@ def stream_reply(port, model, messages):
 
 def dispatch(data):
     op = data["op"]
+    if op == "doctor":
+        return local_tools.doctor()
+    if op in ("store", "archives", "restore", "forget"):
+        try:
+            return local_tools.archive(data)
+        except (local_tools.sqlite3.Error, OSError) as exc:
+            raise ValueError("Cannot access the local chat database.") from exc
     if op == "reference":
         return [nx.read_report(ROOT / "results" / f"{side}.json")
                 for side in ("forward", "reverse")]

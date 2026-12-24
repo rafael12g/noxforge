@@ -274,7 +274,12 @@ def main():
     pair.add_argument("forward", type=Path)
     pair.add_argument("reverse", type=Path)
     sub.add_parser("demo", help="Try a synthetic comparison without a server")
+    sub.add_parser("doctor", help="Inspect hardware and required files offline")
     args = parser.parse_args()
+    if args.cmd == "doctor":
+        from local_tools import doctor
+        print(json.dumps(doctor(), indent=2))
+        return
     if args.cmd == "demo":
         folder = Path(__file__).resolve().parent / "examples"
         print("Synthetic example only. No hardware was measured.\n")

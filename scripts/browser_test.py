@@ -1,4 +1,7 @@
-import gui, threading
+import gui, threading, tempfile
+from pathlib import Path
+storage=tempfile.TemporaryDirectory()
+gui.local_tools.DATABASE=Path(storage.name)/"test.db"
 from playwright.sync_api import sync_playwright
 from test_noxforge import Runtime, HTTPServer
 import time
@@ -54,8 +57,20 @@ with sync_playwright() as pw:
  p.on("dialog",lambda d:d.accept())
  with p.expect_download() as chat:p.click("#save")
  assert chat.value.suggested_filename=="noxforge-chat.json"
+ p.click("#store")
+ p.wait_for_selector("#notice:has-text('Snapshot saved')")
  p.click("#erase")
  assert p.locator("#sessions option").count()==1
+ p.reload()
+ p.wait_for_selector('#rows tr')
+ p.click('button[data-page=saved]')
+ p.click('button:has-text("Resume copy")')
+ assert p.locator("article").filter(has_text="reply").count()==1
+ p.click('button[data-page=saved]')
+ p.click('button:has-text("Delete saved copy")')
+ p.wait_for_selector('#archiveList:has-text("No saved chats")')
+ p.click('button[data-page=system]')
+ p.wait_for_selector('#specs:has-text("Logical CPUs")')
  p.click('button[data-page=lab]')
  p.click('#new')
  p.click('#models button')

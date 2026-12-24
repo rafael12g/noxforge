@@ -4,10 +4,11 @@
 *{box-sizing:border-box}body{margin:0;background:#0d0e16;color:#f3f3fb;font:15px Arial,sans-serif;--mint:#83f0d2;--line:#2b2c3c;--dim:#a6a7bf;--purple:#b19aff}button,select,textarea,input{font:inherit;color:inherit}button,select,.file{cursor:pointer;background:#1a1b28;border:1px solid #35364a;padding:11px 16px;border-radius:10px;font-size:14px}button:hover,.file:hover{border-color:var(--mint)}button:disabled{opacity:.55;cursor:wait}.accent{background:var(--mint);color:#08251d;font-weight:bold;border:0}aside{width:218px;background:#12131f;position:fixed;inset:0 auto 0 0;padding:30px 17px;border-right:1px solid var(--line);display:flex;flex-direction:column}b{font-weight:600}.logo{display:flex;align-items:center;font-size:23px;font-weight:bold;letter-spacing:-1px;gap:11px;margin:0 10px 53px}.logo svg{width:36px}small,.tag{font:12px monospace;letter-spacing:1px;color:var(--dim)}aside small{margin:0 12px 12px}nav button{display:flex;width:100%;gap:13px;border:1px solid transparent;text-align:left;background:none;padding:14px;color:#b9bbd1;align-items:center;margin-bottom:5px}nav button.active{background:#28243f;color:#c6b5ff}nav svg{width:19px;height:19px}footer{margin-top:auto;padding:17px 10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}main{margin-left:218px;padding:0 4vw 38px;max-width:1540px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{height:74px;border-bottom:1px solid var(--line);font-size:14px;color:var(--dim)}.dot{display:inline-block;background:var(--mint);border-radius:100%;height:8px;width:8px;margin-right:8px;box-shadow:0 0 10px #70ffcc66}h1{font-size:34px;letter-spacing:-1.3px;margin:0 0 8px}h2{font-size:18px;margin:0;letter-spacing:-.4px}p{color:var(--dim);margin:0;line-height:1.55}.title{margin:29px 0 23px}.panel,.metric{border:1px solid var(--line);border-radius:16px;background:#151622;padding:21px 23px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.metric{position:relative;overflow:hidden}.metric:first-child{background:linear-gradient(115deg,#182829,#152026)}.metric:first-child strong{color:var(--mint)}.metric span{color:#c3c5d9;font-size:14px}.metric strong{display:block;font-size:33px;letter-spacing:-1px;margin:12px 0 6px}.metric em{font-size:14px;font-weight:400;font-style:normal;color:var(--dim);letter-spacing:0}.metric p,td,p.sub{font-size:13px}.panel{margin-top:17px}.tag{border:1px solid #474162;color:#c1b4ff;background:#26233c;padding:6px 9px;border-radius:7px;letter-spacing:0}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.controls button{padding:7px 12px;font-size:13px}.controls .on{background:#393254;color:#e3ddff;border-color:#554978}#plot{width:100%;display:block;margin:12px 0 2px}.legend{display:flex;gap:19px;font-size:13px;color:#c1bfd3}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}table{width:100%;border-collapse:collapse;text-align:right;margin-top:12px;white-space:nowrap}td,th{padding:12px 5px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-size:12px;color:var(--dim);font-weight:400}td:first-child,th:first-child{text-align:left}tr:last-child td{border:0}.scroll{overflow:auto}#notice{color:#ffc49c;margin-top:14px}#notice:empty{display:none}select{max-width:100%}textarea{background:#10111b;width:100%;resize:vertical;border:1px solid #414255;border-radius:12px;padding:16px;min-height:96px;margin:16px 0}#turns{min-height:25vh;max-height:48vh;overflow:auto}article{padding:15px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}article b{color:var(--mint);display:block;margin-bottom:6px}article:nth-child(odd){background:#202232;border-radius:10px}#models button{display:block;margin-top:12px;width:100%;text-align:left;overflow-wrap:anywhere}.sub{margin-top:10px}#swirl{position:absolute;width:135px;right:-20px;bottom:-17px;opacity:.5;pointer-events:none}
 @media(max-width:950px){aside{position:static;width:auto;padding:12px;flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:space-between}.logo{margin:0}nav{display:flex;flex-wrap:wrap}nav button{width:auto;padding:10px;gap:6px;margin:0}aside small,footer{display:none}main{margin:0}header{height:54px}.cards{gap:7px}.metric{padding:13px}.metric strong{font-size:24px}.panel{padding:15px}}
 @media(max-width:630px){.logo{margin:4px auto 10px}nav{width:100%;justify-content:center}nav button{font-size:12px;padding:8px}h1{font-size:28px}.cards{grid-template-columns:1fr 1fr}.metric:first-child{grid-column:span 2}.metric p{font-size:12px}.title{margin:20px 0 15px}.metric span{font-size:13px}#plot{min-width:540px}header{font-size:12px}.panel{padding:13px}}
+#specs .metric{overflow-wrap:anywhere;min-width:0}#specs b{display:block;margin-top:8px;color:var(--mint);line-height:1.45}#archiveList button{margin:8px 10px 0 0}#archiveList b{overflow-wrap:anywhere}
 </style>
 <aside><div class="logo"><svg viewBox="0 0 38 38" fill="none" stroke="#90f1dc" stroke-width="2"><ellipse cx="19" cy="19" rx="18" ry="9" transform="rotate(-45 19 19)"/><ellipse cx="19" cy="19" rx="18" ry="9" stroke="#b09bff" transform="rotate(45 19 19)"/><circle cx="19" cy="19" r="3" fill="#90f1dc"/></svg>NoxForge</div><small>WORKSPACE</small>
-<nav><button class="active" data-page="lab"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 16V9M10 16V3M17 16V6"/></svg>Benchmarks</button><button data-page="chat"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3H17V14H9L4 18V14H3Z"/></svg>Chat</button><button data-page="library"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6L10 2L18 6L10 10ZM2 10L10 14L18 10M2 14L10 18L18 14"/></svg>Models</button></nav>
-<footer>NoxForge &nbsp; v0.2.1<br><br>Local browser preview</footer></aside>
+<nav><button class="active" data-page="lab"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 16V9M10 16V3M17 16V6"/></svg>Benchmarks</button><button data-page="chat"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3H17V14H9L4 18V14H3Z"/></svg>Chat</button><button data-page="library"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6L10 2L18 6L10 10ZM2 10L10 14L18 10M2 14L10 18L18 14"/></svg>Models</button><button data-page="saved"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 3H16V17L10 13L4 17Z"/></svg>Saved</button><button data-page="system"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3H18V14H2ZM10 14V17M6 17H14"/></svg>System</button></nav>
+<footer>NoxForge &nbsp; v0.2.2<br><br>Local browser preview</footer></aside>
 <main><header><span>Workspace &nbsp; / &nbsp; <b id="crumb">Benchmarks</b></span><span><i class="dot"></i>Local session</span></header>
 <div id="notice" role="status"></div>
 <section id="lab">
@@ -25,8 +26,9 @@
 <section id="library" hidden><div class="title"><h1 id="heading">Local models</h1><p id="hint"></p></div>
 <div class="panel"><div class="controls"><select id="engine" aria-label="Engine"><option value="ollama">Ollama</option><option>llama.cpp</option><option value="lmstudio">LM Studio</option><option>vllm</option></select><button id="refresh">Refresh models</button></div><div id="models"></div></div></section>
 <section id="chat" hidden><div class="row title"><div><h1>Local chat</h1><p id="current">Select a model to begin</p></div><div class="controls"><button id="choose">Choose model</button><button id="clear">New chat</button></div></div>
-<div class="panel"><div class="row" style="margin-bottom:18px"><select id="sessions" aria-label="Session chats" style="max-width:100%"></select><div class="controls"><button id="save">Export chat</button><button id="erase">Delete chat</button></div></div><div id="turns"></div><textarea id="message" placeholder="Ask your local model…" aria-label="Message"></textarea>
-<div class="row"><input type="file" id="file" aria-label="Attach UTF-8 text"><button id="stop" hidden>■ Stop</button><button class="accent" id="send">Send ↑</button></div><p class="sub">Enter sends · Shift+Enter for a new line. Chats clear on refresh. UTF-8 text up to 16 KiB. Your local server receives the conversation and attached text on each turn.</p></div></section></main>
+<div class="panel"><div class="row" style="margin-bottom:18px"><select id="sessions" aria-label="Session chats" style="max-width:100%"></select><div class="controls"><button id="store">Save locally</button><button id="save">Export chat</button><button id="erase">Close chat</button></div></div><div id="turns"></div><textarea id="message" placeholder="Ask your local model…" aria-label="Message"></textarea>
+<div class="row"><input type="file" id="file" aria-label="Attach UTF-8 text"><button id="stop" hidden>■ Stop</button><button class="accent" id="send">Send ↑</button></div><p class="sub">Enter sends · Shift+Enter for a new line. Unsaved chats clear on refresh. UTF-8 text up to 16 KiB. Your local server receives the conversation and attached text on each turn.</p></div></section><section id="system" hidden><div class="title"><h1>This computer</h1><p>Local hardware and installation checks. No model server required.</p></div><div class="cards" id="specs"></div><div class="panel"><h2>Reading these results</h2><p class="sub">RAM is system capacity, not free memory or VRAM. A detected GPU may not be used by your engine. Unknown means the operating system did not return usable details.</p></div></section>
+<section id="saved" hidden><div class="title"><h1>Saved chats</h1><p>Manual snapshots on this device. Resuming opens a separate copy. Save again to keep new messages.</p></div><div class="panel" id="archiveList"></div></section></main>
 <script>
 const $=id=>document.getElementById(id),token=location.hash.slice(1);
 let reports, mode=0, selected, historyTurns=[], run=false, busy=false;
@@ -108,7 +110,54 @@ function list(){task(async()=>{
  });box.append(b)
  }
 })}
-for(let b of document.querySelectorAll('nav button'))b.onclick=()=>{if(!busy)b.dataset.page==='library'?library():page(b.dataset.page)};
+function systemView(){
+ page('system');
+ task(async()=>{
+  const info=await api({op:'doctor'});
+  $('specs').replaceChildren();
+  for(const [key,value] of Object.entries(info)){
+   const box=document.createElement('div'), label=document.createElement('p'), v=document.createElement('b');
+   box.className='metric';label.textContent=key;v.textContent=value;
+   box.append(label,v);$('specs').append(box);
+  }
+ });
+}
+async function snapshots(){
+ const rows=await api({op:'archives'});
+ $('archiveList').replaceChildren();
+ if(!rows.length)$('archiveList').textContent='No saved chats on this device.';
+ for(const [id,date,title] of rows){
+  const row=document.createElement('article'),label=document.createElement('b');
+  label.textContent=title+' · '+date+' UTC';
+  const restore=document.createElement('button'),remove=document.createElement('button');
+  restore.textContent='Resume copy';remove.textContent='Delete saved copy';
+  restore.onclick=()=>task(async()=>{
+   const chat=await api({op:'restore',id});
+   chats.push(chat);openChat(chat)
+  });
+  remove.onclick=()=>task(async()=>{
+   if(confirm('Permanently remove this saved copy from the local database? Open tabs and exports are unchanged.')){
+    await api({op:'forget',id});await snapshots();
+   }
+  });
+  row.append(label,restore,remove);$('archiveList').append(row);
+ }
+}
+$('store').onclick=()=>task(async()=>{
+ if(!active?.turns.length)throw Error('Complete a turn before saving.');
+ if(!confirm('Save a copy including attached text in an unencrypted SQLite database in your home folder?'))return;
+ await api({op:'store',chat:active});
+ $('notice').textContent='Snapshot saved. Open Saved to resume or remove it.';
+});
+
+for(let b of document.querySelectorAll('nav button'))b.onclick=()=>{
+ if(busy)return;
+ const id=b.dataset.page;
+ if(id==='library')return library();
+ if(id==='system')return systemView();
+ page(id);
+ if(id==='saved')task(snapshots);
+};
 $('refresh').onclick=$('engine').onchange=list;
 $('new').onclick=()=>{if(!busy)library(true)};
 $('choose').onclick=()=>{if(!busy)library()};
@@ -128,7 +177,7 @@ function menu(){
   o.textContent=(i+1)+' · '+c.model+' · '+(c.title||'New chat');
   o.value=i;o.selected=c===active;$('sessions').append(o);
  });
- for(const key of ['sessions','erase','save'])$(key).disabled=!active;
+ for(const key of ['sessions','erase','store','save'])$(key).disabled=!active;
 }
 function openChat(c){
  active=c;selected=c?{engine:c.engine,model:c.model}:null;
@@ -191,7 +240,7 @@ $('send').onclick=()=>task(async()=>{
  message='Document:\n'+doc+'\nQuestion:\n'+message;
  }
  controller=new AbortController();
- const controls=['message','file','sessions','erase','save','send','clear','choose'];
+ const controls=['message','file','sessions','erase','store','save','send','clear','choose'];
  controls.forEach(k=>$(k).disabled=true);
  $('send').hidden=true;$('stop').hidden=false;
  $('notice').textContent='Waiting for the local model…';
