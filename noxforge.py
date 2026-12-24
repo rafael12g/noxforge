@@ -275,7 +275,15 @@ def main():
     pair.add_argument("reverse", type=Path)
     sub.add_parser("demo", help="Try a synthetic comparison without a server")
     sub.add_parser("doctor", help="Inspect hardware and required files offline")
+    inv = sub.add_parser("inventory", help="List local weight files without reading their content")
+    inv.add_argument("folder", nargs="?", type=Path, default=Path(__file__).resolve().parent / "Models")
     args = parser.parse_args()
+    if args.cmd == "inventory":
+        from portable import inventory
+        if not args.folder.is_dir():
+            raise ValueError("Create Models beside NoxForge or pass a folder.")
+        print(json.dumps(inventory(args.folder), indent=2))
+        return
     if args.cmd == "doctor":
         from local_tools import doctor
         print(json.dumps(doctor(), indent=2))

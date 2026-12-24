@@ -9,6 +9,8 @@ from pathlib import Path
 
 import noxforge as nx
 import local_tools
+import portable
+import argparse
 
 ROOT = Path(__file__).resolve().parent
 LOCK = threading.Lock()
@@ -61,6 +63,10 @@ def stream_reply(port, model, messages):
 
 def dispatch(data):
     op = data["op"]
+    if op == "inventory":
+        report = portable.inventory(ROOT / "Models")
+        report["portable"] = local_tools.DATABASE == ROOT / "Workspace" / "chats.sqlite3"
+        return report
     if op == "doctor":
         return local_tools.doctor()
     if op in ("store", "archives", "restore", "forget"):
@@ -174,6 +180,13 @@ def server():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--portable", action="store_true", help="Place saved snapshots beside the app")
+    if parser.parse_args().portable:
+        portable.initialize(ROOT)
+        local_tools.DATABASE = ROOT / "Workspace" / "chats.sqlite3"
+        if local_tools.DATABASE.is_symlink():
+            raise SystemExit("Use a regular snapshot database.")
     with server() as app:
         url = f"http://{app.host}/#{app.token}"
         print("Open locally:", url, "\nPress Ctrl+C to stop.")

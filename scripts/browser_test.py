@@ -27,8 +27,15 @@ with sync_playwright() as pw:
  p.set_default_timeout(5000)
  p.on('pageerror',lambda e: print(e))
  p.goto('http://'+srv.host+'/#'+srv.token)
- p.wait_for_selector('#rows tr')
+ p.wait_for_selector('#location:has-text("Models/")')
+ p.click('#sample')
+ p.wait_for_selector('#filelist tr')
  p.screenshot(path='dashboard.png',full_page=True)
+ p.fill('#query','Coder')
+ assert p.locator('#filelist tr').count()==1
+ p.click('#scan')
+ p.wait_for_selector('#scope:text("LOCAL")')
+ p.click('button[data-page=lab]')
  p.click('#tabs button:nth-child(2)')
  assert p.locator('#plot circle').count()==10
  p.click('#export')
@@ -62,7 +69,7 @@ with sync_playwright() as pw:
  p.click("#erase")
  assert p.locator("#sessions option").count()==1
  p.reload()
- p.wait_for_selector('#rows tr')
+ p.wait_for_selector('#location:has-text("Models/")')
  p.click('button[data-page=saved]')
  p.click('button:has-text("Resume copy")')
  p.wait_for_selector('#turns article:nth-child(2):has-text("reply")')

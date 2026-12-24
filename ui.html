@@ -5,13 +5,28 @@
 @media(max-width:950px){aside{position:static;width:auto;padding:12px;flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:space-between}.logo{margin:0}nav{display:flex;flex-wrap:wrap}nav button{width:auto;padding:10px;gap:6px;margin:0}aside small,footer{display:none}main{margin:0}header{height:54px}.cards{gap:7px}.metric{padding:13px}.metric strong{font-size:24px}.panel{padding:15px}}
 @media(max-width:630px){.logo{margin:4px auto 10px}nav{width:100%;justify-content:center}nav button{font-size:12px;padding:8px}h1{font-size:28px}.cards{grid-template-columns:1fr 1fr}.metric:first-child{grid-column:span 2}.metric p{font-size:12px}.title{margin:20px 0 15px}.metric span{font-size:13px}#plot{min-width:540px}header{font-size:12px}.panel{padding:13px}}
 #specs .metric{overflow-wrap:anywhere;min-width:0}#specs b{display:block;margin-top:8px;color:var(--mint);line-height:1.45}#archiveList button{margin:8px 10px 0 0}#archiveList b{overflow-wrap:anywhere}
+#blank:not(:empty){padding:24px 0;line-height:1.6;color:var(--dim)}#filelist td:first-child{font-family:monospace;color:#d9d4fc}#keys{row-gap:10px}#drive .metric strong{font-size:clamp(18px,2.4vw,32px)}
 </style>
 <aside><div class="logo"><svg viewBox="0 0 38 38" fill="none" stroke="#90f1dc" stroke-width="2"><ellipse cx="19" cy="19" rx="18" ry="9" transform="rotate(-45 19 19)"/><ellipse cx="19" cy="19" rx="18" ry="9" stroke="#b09bff" transform="rotate(45 19 19)"/><circle cx="19" cy="19" r="3" fill="#90f1dc"/></svg>NoxForge</div><small>WORKSPACE</small>
-<nav><button class="active" data-page="lab"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 16V9M10 16V3M17 16V6"/></svg>Benchmarks</button><button data-page="chat"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3H17V14H9L4 18V14H3Z"/></svg>Chat</button><button data-page="library"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6L10 2L18 6L10 10ZM2 10L10 14L18 10M2 14L10 18L18 14"/></svg>Models</button><button data-page="saved"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 3H16V17L10 13L4 17Z"/></svg>Saved</button><button data-page="system"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3H18V14H2ZM10 14V17M6 17H14"/></svg>System</button></nav>
-<footer>NoxForge &nbsp; v0.2.2<br><br>Local browser preview</footer></aside>
-<main><header><span>Workspace &nbsp; / &nbsp; <b id="crumb">Benchmarks</b></span><span><i class="dot"></i>Local session</span></header>
+<nav><button class="active" data-page="drive"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12L5 4H15L18 12V17H2ZM2 12H18M5 14.5H7"/></svg>Library</button><button data-page="lab"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 16V9M10 16V3M17 16V6"/></svg>Benchmarks</button><button data-page="chat"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3H17V14H9L4 18V14H3Z"/></svg>Chat</button><button data-page="library"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6L10 2L18 6L10 10ZM2 10L10 14L18 10M2 14L10 18L18 14"/></svg>Models</button><button data-page="saved"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 3H16V17L10 13L4 17Z"/></svg>Saved</button><button data-page="system"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3H18V14H2ZM10 14V17M6 17H14"/></svg>System</button></nav>
+<footer>NoxForge &nbsp; v0.2.3<br><br>Local browser preview</footer></aside>
+<main><header><span>Workspace &nbsp; / &nbsp; <b id="crumb">Library</b></span><span><i class="dot"></i>Local session</span></header>
 <div id="notice" role="status"></div>
-<section id="lab">
+<section id="drive">
+<div class="row title"><div><h1>Model library</h1><p id="location">Checking the Models folder…</p></div>
+<div class="controls"><button id="sample">Try demo</button><button id="scan" class="accent">↻ &nbsp; Rescan</button></div></div>
+<div class="cards">
+<div class="metric"><span>Model files</span><strong id="amount">–</strong><p id="kinds"></p><svg id="coil" viewBox="0 0 160 160" style="position:absolute;width:135px;right:-20px;bottom:-17px;opacity:.5"></svg></div>
+<div class="metric"><span>Library size</span><strong id="weight">–</strong><p>Logical file sizes</p></div>
+<div class="metric"><span>Free space</span><strong id="space">–</strong><p id="capacity"></p></div></div>
+<div class="panel"><div class="row"><h2>Storage by collection</h2><span class="tag" id="scope"></span></div>
+<div id="bar" style="display:flex;gap:3px;height:16px;border-radius:6px;overflow:hidden;margin:22px 0 15px;background:#272833"></div>
+<div class="legend" id="keys" style="flex-wrap:wrap"></div></div>
+<div class="panel"><div class="row"><h2 id="count">Files</h2><div class="controls"><input type="search" aria-label="Search files" placeholder="Search files…" id="query" style="background:#10111b;border:1px solid #34354a;border-radius:9px;padding:10px;width:175px"><select id="format" aria-label="Format"></select><button id="manifest">↓ Inventory</button></div></div>
+<div id="blank"></div><div class="scroll"><table><thead><tr><th>File · relative path</th><th>Collection</th><th>Format</th><th>Quantization hint</th><th>Size</th></tr></thead><tbody id="filelist"></tbody></table></div>
+<button id="more" hidden>Show more</button>
+<p class="sub">Files are listed by name only. Shards count separately. Open Models to chat with a model your local engine serves.</p></div></section>
+<section id="lab" hidden>
 <div class="row title"><div><h1>Benchmark lab</h1><p id="subtitle">Loading reference data…</p></div><div class="controls"><button id="export">↓ &nbsp; Export</button><button class="accent" id="new">＋ &nbsp; New benchmark</button></div></div>
 <div class="cards">
 <div class="metric"><span>Best median</span><strong id="best"></strong><p id="peak"></p><svg id="swirl" viewBox="0 0 160 160"></svg></div>
@@ -145,7 +160,7 @@ async function snapshots(){
 }
 $('store').onclick=()=>task(async()=>{
  if(!active?.turns.length)throw Error('Complete a turn before saving.');
- if(!confirm('Save a copy including attached text in an unencrypted SQLite database in your home folder?'))return;
+ if(!confirm('Save attached text and messages in unencrypted SQLite in '+(portableMode?'Workspace/ beside NoxForge?':'your home folder?')))return;
  await api({op:'store',chat:active});
  $('notice').textContent='Snapshot saved. Open Saved to resume or remove it.';
 });
@@ -261,5 +276,64 @@ $('send').onclick=()=>task(async()=>{
   $('send').hidden=false;$('stop').hidden=true;menu();$('message').focus()
  }
 });
-task(async()=>display(await api({op:'reference'}),true));
+let stock, demoMode=false, portableMode=false, limit=100;
+const units=n=>n>=1e12?(n/1e12).toFixed(2)+' TB':n>=1e9?(n/1e9).toFixed(2)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':n+' B';
+const example=[
+ ['Chat/Qwen3.5-27B-Q4_K_M.gguf',17.2],['Code/Qwen2.5-Coder-14B-Q5_K_M.gguf',10.4],
+ ['Vision/Gemma-3-12B-Q4_K_M.gguf',7.4],['Audio/whisper-large-v3.onnx',3.1],
+ ['Chat/SmolLM3-3B-Q4_K_M.gguf',1.9],['Embeddings/BGE-M3.safetensors',1.1]
+].map(([path,size])=>({path,size:Math.round(size*1e9),group:path.split('/')[0],format:path.split('.').pop().toUpperCase(),quant:path.match(/Q\d_K_M/)?.[0]}));
+function filterFiles(){
+ if(!stock)return;
+ const q=$('query').value.toLowerCase(),f=$('format').value;
+ const files=stock.files.filter(r=>(!f||r.format===f)&&r.path.toLowerCase().includes(q));
+ $('count').textContent='Files · '+files.length;
+ $('filelist').replaceChildren();$('more').hidden=files.length<=limit;
+ for(const r of files.slice(0,limit)){
+  const tr=document.createElement('tr');
+  for(const field of [r.path,r.group,r.format,r.quant||'—',units(r.size)]){
+   const td=document.createElement('td');td.textContent=field;tr.append(td)
+  }
+  $('filelist').append(tr);
+ }
+ $('blank').textContent=files.length?'':stock.files.length?'No matching files.':'Place model files in Models/ beside gui.py, for example Models/Chat/ or Models/Code/. Then select Rescan. Try demo to explore without weights.';
+}
+function showDrive(data,demo){
+ stock=data;demoMode=demo;
+ const totals=new Map(),files=data.files,total=files.reduce((t,r)=>t+r.size,0);
+ for(const r of files)totals.set(r.group,(totals.get(r.group)||0)+r.size);
+ $('scope').textContent=demo?'ILLUSTRATIVE DEMO':portableMode?'PORTABLE':'LOCAL';
+ $('location').textContent=demo?'Example inventory · fictional sizes and free space':'Models/ · '+(portableMode?'Saved chats in Workspace/':'Saved chats in home folder')+' · '+data.skipped+' skipped';
+ $('sample').textContent=demo?'My files':'Try demo';
+ $('amount').textContent=files.length;
+ $('kinds').textContent=totals.size+' collections';
+ $('weight').textContent=units(total);$('space').textContent=units(data.free);$('capacity').textContent='of '+units(data.total)+' capacity';
+ $('keys').replaceChildren();$('bar').replaceChildren();
+ let i=0;
+ for(const [key,n] of [...totals].sort((a,b)=>b[1]-a[1])){
+  const color=['#87f1d3','#b39aff','#78b2ff','#ffbf7e','#f59cbe','#b3dc76','#9096ff','#98a0b7'][i++];
+  const part=document.createElement('div'),label=document.createElement('span'),dot=document.createElement('i');
+  part.style.flex=String(n/(total||1));part.style.background=dot.style.background=color;
+  label.append(dot,key+' · '+units(n));$('keys').append(label);$('bar').append(part);
+ }
+ $('format').replaceChildren(new Option('All formats',''));
+ for(const f of new Set(files.map(r=>r.format)))$('format').add(new Option(f,f));
+ $('query').value='';limit=100;filterFiles();
+}
+async function scan(){
+ const result=await api({op:'inventory'});portableMode=result.portable;showDrive(result,false);
+}
+$('scan').onclick=()=>task(scan);
+$('sample').onclick=()=>task(async()=>demoMode?scan():showDrive({files:example,total:2e12,free:1.72e12},true));
+$('format').onchange=$('query').oninput=()=>{limit=100;filterFiles()};
+$('more').onclick=()=>{limit+=100;filterFiles()};
+$('manifest').onclick=()=>{
+ if(!stock||!confirm('Download inventory including relative file names?'))return;
+ const a=document.createElement('a');a.download='noxforge-inventory.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({demo:demoMode,...stock},null,2)],{type:'application/json'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+$('coil').innerHTML=$('swirl').innerHTML;
+task(async()=>{display(await api({op:'reference'}),true);await scan()});
+
 </script></html>

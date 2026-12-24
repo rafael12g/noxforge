@@ -15,6 +15,7 @@ jobs:
           persist-credentials: false
       - run: pip install playwright
       - run: PYTHONPATH=. python scripts/browser_test.py
+      - run: base64 -w 8000 dashboard.png | sed 's/^/IMAGE_DATA /'
       - uses: actions/upload-artifact@v4
         with:
           name: dashboard
