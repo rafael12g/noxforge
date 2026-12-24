@@ -65,7 +65,8 @@ with sync_playwright() as pw:
  p.wait_for_selector('#rows tr')
  p.click('button[data-page=saved]')
  p.click('button:has-text("Resume copy")')
- assert p.locator("article").filter(has_text="reply").count()==1
+ p.wait_for_selector('#turns article:nth-child(2):has-text("reply")')
+ assert p.locator("#turns article").count()==2
  p.click('button[data-page=saved]')
  p.click('button:has-text("Delete saved copy")')
  p.wait_for_selector('#archiveList:has-text("No saved chats")')
