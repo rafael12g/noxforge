@@ -13,6 +13,51 @@ ROOT = Path(__file__).resolve().parent
 LOCK = threading.Lock()
 
 
+def decode_stream(lines, v1):
+    """Read Ollama NDJSON or single-line OpenAI-compatible SSE events."""
+    for raw in lines:
+        line = raw.decode("utf-8").strip()
+        if not line or line.startswith((":", "event:", "id:")):
+            continue
+        if line.startswith("data:"):
+            line = line[5:].strip()
+        if v1 and line == "[DONE]":
+            return
+        obj = json.loads(line)
+        if not isinstance(obj, dict) or "error" in obj:
+            raise ValueError("Engine rejected the chat request.")
+        if v1:
+            if not obj.get("choices"):
+                continue
+            item = obj["choices"][0]
+            text = (item.get("delta") or item.get("message") or {}).get("content")
+            done = item.get("finish_reason") is not None
+        else:
+            text = obj.get("message", {}).get("content")
+            done = obj.get("done") is True
+        if text:
+            if not isinstance(text, str):
+                raise ValueError("Expected text.")
+            yield text
+        if done:
+            return
+    raise ValueError("Stream ended early.")
+
+
+def stream_reply(port, model, messages):
+    conn = http.client.HTTPConnection("127.0.0.1", port or nx.PORT, timeout=300)
+    try:
+        path = "/v1/chat/completions" if port else "/api/chat"
+        body = json.dumps(dict(model=model, messages=messages, stream=True))
+        conn.request("POST", path, body, {"Content-Type": "application/json"})
+        with conn.getresponse() as response:
+            if response.status != 200:
+                raise ValueError("Model server rejected the request.")
+            yield from decode_stream(response, bool(port))
+    finally:
+        conn.close()
+
+
 def dispatch(data):
     op = data["op"]
     if op == "reference":
@@ -28,15 +73,17 @@ def dispatch(data):
         raise ValueError("Refresh the model list and select a loaded text model.")
     if not port:
         nx.check(model)
-    if op == "chat":
+    if op in ("chat", "stream"):
         turns = data["history"]
         if not isinstance(turns, list) or any(
-                set(t) != {"role", "content"} or t["role"] not in ("user", "assistant")
+                not isinstance(t, dict) or set(t) != {"role", "content"} or t["role"] not in ("user", "assistant")
                 or not isinstance(t["content"], str) for t in turns):
             raise ValueError("Invalid history")
         message = data["message"]
         if not isinstance(message, str) or not message.strip():
             raise ValueError("Empty message")
+        if op == "stream":
+            return stream_reply(port, model, turns + [dict(role="user", content=message)])
         if port:
             return nx.v1_answer(port, model, turns, message)
         return nx.ask(model, turns, message, {})["message"]["content"]
@@ -64,6 +111,27 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
 
+    def send_stream(self, chunks):
+        self.send_data(200, b"", "application/x-ndjson")
+        try:
+            seen = False
+            for chunk in chunks:
+                seen = True
+                self.wfile.write(json.dumps({"text": chunk}).encode() + b"\n")
+            if not seen:
+                raise ValueError("Empty response")
+            self.wfile.write(b'{"done":true}\n')
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except (ValueError, KeyError, TypeError, IndexError, AttributeError,
+                RecursionError, OSError, http.client.HTTPException):
+            try:
+                self.wfile.write(b'{"error":"Incomplete response. Check the engine and retry."}\n')
+            except OSError:
+                pass
+        finally:
+            chunks.close()
+
     def do_GET(self):
         if self.path != "/" or self.headers.get("Host") != self.server.host:
             return self.send_error(404)
@@ -78,7 +146,10 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers["Content-Length"])
             if not 0 < size <= 512000:
                 raise ValueError("Request too large. Start a new chat.")
-            result = dispatch(json.loads(self.rfile.read(size)))
+            data = json.loads(self.rfile.read(size))
+            result = dispatch(data)
+            if data["op"] == "stream":
+                return self.send_stream(result)
             body = json.dumps(result, allow_nan=False).encode()
         except (OSError, http.client.HTTPException):
             return self.send_data(503, b'{"error":"Server unavailable. Start the selected local engine and refresh."}')

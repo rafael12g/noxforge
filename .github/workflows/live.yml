@@ -1,0 +1,23 @@
+name: Live Ollama chat
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/live.yml']
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify local chat streaming
+        run: |
+          set -eu
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
+          curl --retry 15 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:11434/api/version
+          docker exec ollama ollama pull qwen2.5:0.5b > /dev/null 2>pull.log || { tail -c 500 pull.log; exit 1; }
+          PYTHONPATH=. python3 scripts/live_chat.py qwen2.5:0.5b
