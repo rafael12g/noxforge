@@ -19,6 +19,15 @@
 <div class="metric"><span>Model files</span><strong id="amount">–</strong><p id="kinds"></p><svg id="coil" viewBox="0 0 160 160" style="position:absolute;width:135px;right:-20px;bottom:-17px;opacity:.5"></svg></div>
 <div class="metric"><span>Library size</span><strong id="weight">–</strong><p>Logical file sizes</p></div>
 <div class="metric"><span>Free space</span><strong id="space">–</strong><p id="capacity"></p></div></div>
+<div class="panel" id="ssdPanel">
+<div class="row"><h2>Run from SSD</h2><div class="controls">
+<button id="starter">Get Qwen2.5 0.5B · 491 MB</button>
+<button id="halt" hidden>Stop SSD server</button></div></div>
+<p class="sub" id="engineHint"></p>
+<div class="controls"><select id="weights" aria-label="Standalone GGUF" style="max-width:100%;min-width:0;flex:1"></select>
+<button class="accent" id="launch">Launch &amp; chat</button></div>
+<p id="transfer" role="status" style="overflow-wrap:anywhere"></p>
+</div>
 <div class="panel"><div class="row"><h2>Storage by collection</h2><span class="tag" id="scope"></span></div>
 <div id="bar" style="display:flex;gap:3px;height:16px;border-radius:6px;overflow:hidden;margin:22px 0 15px;background:#272833"></div>
 <div class="legend" id="keys" style="flex-wrap:wrap"></div></div>
@@ -370,7 +379,48 @@ function filterFiles(){
  }
  $('blank').textContent=files.length?'':stock.files.length?'No matching files.':'Place model files in Models/ beside gui.py, for example Models/Chat/ or Models/Code/. Then select Rescan. Try demo to explore without weights.';
 }
+function ssdTask(fn){
+ task(async()=>{
+  const status=$('transfer');
+  try{await fn(status)}catch(e){status.textContent=e.message}
+ });
+}
+$('starter').onclick=()=>ssdTask(async status=>{
+ status.textContent='Checking public Hugging Face metadata…';
+ const plan=await api({op:'starter_preview'});
+ if(!confirm(['Download from Qwen/Qwen2.5-0.5B-Instruct-GGUF on Hugging Face?',
+  plan.path,plan.size+' bytes · '+plan.license,'Revision '+plan.revision,'SHA-256 '+plan.sha256].join('\n'))){
+  status.textContent='Download cancelled.';return
+ }
+ let active=true;
+ status.textContent='Connecting…';
+ const timer=setInterval(async()=>{
+  try{
+   const n=await api({op:'starter_progress'});
+   if(active)status.textContent=n===plan.size?'Verifying SHA-256…':units(n)+' / '+units(plan.size);
+  }catch{}
+ },1200);
+ try{await api({op:'starter_install',plan})}finally{active=false;clearInterval(timer)}
+ await scan();$('weights').value=plan.path.slice(7);
+ status.textContent='Verified · '+plan.path;
+});
+$('launch').onclick=()=>ssdTask(async status=>{
+ const path=$('weights').value;
+ if(!path||!stock.launcher||!confirm('Start '+stock.launcher+' on 127.0.0.1:8080 with 2048 tokens?\nModels/'+path))return;
+ status.textContent='Loading weights…';
+ const model=await api({op:'ssd_run',path});
+ status.textContent='Running · '+path;
+ selected={engine:'llama.cpp',model};reset();
+});
+$('halt').onclick=()=>ssdTask(async status=>{
+ await api({op:'ssd_stop'});status.textContent='SSD server stopped.';
+});
 function showDrive(data,demo){
+ $('ssdPanel').hidden=demo;
+ $('weights').replaceChildren(...data.files.filter(f=>f.format==='GGUF'&&!/-\d+-of-\d+\.gguf$/i.test(f.path)).map(f=>new Option(f.path,f.path)));
+ $('launch').disabled=!data.launcher||!$('weights').value;
+ $('halt').hidden=!data.launcher;
+ $('engineHint').textContent=data.launcher?'Choose trusted standalone GGUF weights. Stop the SSD server before switching models.':'For chat, start gui.py with --llama-server PATH. Downloads work without a runtime.';
  stock=data;demoMode=demo;resetCheck();
  const totals=new Map(),files=data.files,total=files.reduce((t,r)=>t+r.size,0);
  for(const r of files)totals.set(r.group,(totals.get(r.group)||0)+r.size);
@@ -402,7 +452,7 @@ $('more').onclick=()=>{limit+=100;filterFiles()};
 $('manifest').onclick=()=>{
  if(!stock||!confirm('Download inventory including relative file names?'))return;
  const a=document.createElement('a');a.download='noxforge-inventory.json';
- a.href=URL.createObjectURL(new Blob([JSON.stringify({demo:demoMode,...stock},null,2)],{type:'application/json'}));
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({demo:demoMode,...stock,launcher:undefined},null,2)],{type:'application/json'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 };
 $('coil').innerHTML=$('swirl').innerHTML;
