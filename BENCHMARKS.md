@@ -29,6 +29,19 @@ The result is a conservative screening rule. In each pass the highest-median pro
 
 For example, the [synthetic forward sweep](examples/forward.json) and [reverse sweep](examples/reverse.json) both favor four threads. Run `python noxforge.py demo` to reproduce the README. Never submit these files as hardware evidence.
 
+### Why can the fastest median still be inconclusive?
+
+**Synthetic example.** Suppose the first four-thread sample in the forward sweep drops from 15 to 13 tok/s. Leave the reverse sweep unchanged.
+
+| Requested threads | Forward samples (tok/s) | Median (tok/s) |
+| ---: | --- | ---: |
+| 4 | 13, 16, 17 | 16 |
+| 8 | 12, 13, 14 | 13 |
+
+Four threads still lead by median in both passes. But the slowest four-thread sample (13) falls below the fastest eight-thread sample (14). That overlap in one pass is enough for `compare` to report **Inconclusive**.
+
+Repeat both passes in opposite orders with the same model, runtime, prompt, options and sample count. Keep the power mode fixed and close background jobs.
+
 ## What gets measured
 
 One warm-up per requested thread count is excluded. Each request starts a new conversation asking for 50 common network protocols. The prompt, seed 42, temperature 0, context 2048 and generation cap 128 are fixed in the CLI. The runtime may reuse prompt cache or stop early. Generation speed is generated tokens × 1,000,000,000 / evaluation nanoseconds. Wall time includes prompt processing and request overhead. This protocol measures neither accuracy nor time to first token.
