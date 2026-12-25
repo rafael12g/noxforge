@@ -2,6 +2,11 @@
 
 Changes on main are previews until a tag and release notes are published. [Roadmap](ROADMAP.md)
 
+## Unreleased · Drive check
+
+- Compare a private inventory JSON (up to 16 MiB) against the full scan in the browser. Review missing, resized and added paths, including warnings for skipped entries.
+- Try a simulated drive move with no weights installed. Matching paths and lengths do not verify contents.
+
 ## 0.2.3 · Portable library
 
 - Scan Models by relative path, inspect file sizes and filter eight formats.

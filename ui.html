@@ -9,7 +9,7 @@
 </style>
 <aside><div class="logo"><svg viewBox="0 0 38 38" fill="none" stroke="#90f1dc" stroke-width="2"><ellipse cx="19" cy="19" rx="18" ry="9" transform="rotate(-45 19 19)"/><ellipse cx="19" cy="19" rx="18" ry="9" stroke="#b09bff" transform="rotate(45 19 19)"/><circle cx="19" cy="19" r="3" fill="#90f1dc"/></svg>NoxForge</div><small>WORKSPACE</small>
 <nav><button class="active" data-page="drive"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12L5 4H15L18 12V17H2ZM2 12H18M5 14.5H7"/></svg>Library</button><button data-page="lab"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 16V9M10 16V3M17 16V6"/></svg>Benchmarks</button><button data-page="chat"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3H17V14H9L4 18V14H3Z"/></svg>Chat</button><button data-page="library"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6L10 2L18 6L10 10ZM2 10L10 14L18 10M2 14L10 18L18 14"/></svg>Models</button><button data-page="saved"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 3H16V17L10 13L4 17Z"/></svg>Saved</button><button data-page="system"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3H18V14H2ZM10 14V17M6 17H14"/></svg>System</button></nav>
-<footer>NoxForge &nbsp; v0.2.3<br><br>Local browser preview</footer></aside>
+<footer>NoxForge &nbsp; Drive check · preview<br><br>Local browser preview</footer></aside>
 <main><header><span>Workspace &nbsp; / &nbsp; <b id="crumb">Library</b></span><span><i class="dot"></i>Local session</span></header>
 <div id="notice" role="status"></div>
 <section id="drive">
@@ -22,6 +22,15 @@
 <div class="panel"><div class="row"><h2>Storage by collection</h2><span class="tag" id="scope"></span></div>
 <div id="bar" style="display:flex;gap:3px;height:16px;border-radius:6px;overflow:hidden;margin:22px 0 15px;background:#272833"></div>
 <div class="legend" id="keys" style="flex-wrap:wrap"></div></div>
+<div class="panel">
+<div class="row"><h2>Drive check</h2><div class="controls">
+<input hidden id="baseline" type="file" accept=".json,application/json">
+<button id="compare">Compare inventory</button><button id="dismiss" hidden>Clear</button>
+</div></div>
+<p class="sub" id="check" role="status"></p>
+<div id="changes" style="overflow-wrap:anywhere;max-height:230px;overflow:auto"></div>
+<button id="nextChanges" hidden>Show more changes</button>
+</div>
 <div class="panel"><div class="row"><h2 id="count">Files</h2><div class="controls"><input type="search" aria-label="Search files" placeholder="Search files…" id="query" style="background:#10111b;border:1px solid #34354a;border-radius:9px;padding:10px;width:175px"><select id="format" aria-label="Format"></select><button id="manifest">↓ Inventory</button></div></div>
 <div id="blank"></div><div class="scroll"><table><thead><tr><th>File · relative path</th><th>Collection</th><th>Format</th><th>Quantization hint</th><th>Size</th></tr></thead><tbody id="filelist"></tbody></table></div>
 <button id="more" hidden>Show more</button>
@@ -283,6 +292,69 @@ const example=[
  ['Vision/Gemma-3-12B-Q4_K_M.gguf',7.4],['Audio/whisper-large-v3.onnx',3.1],
  ['Chat/SmolLM3-3B-Q4_K_M.gguf',1.9],['Embeddings/BGE-M3.safetensors',1.1]
 ].map(([path,size])=>({path,size:Math.round(size*1e9),group:path.split('/')[0],format:path.split('.').pop().toUpperCase(),quant:path.match(/Q\d_K_M/)?.[0]}));
+function resetCheck(){
+ $('changes').replaceChildren();
+ $('dismiss').hidden=$('nextChanges').hidden=true;
+ $('nextChanges').onclick=null;
+ $('compare').textContent=demoMode?'Simulate drive move':'Compare inventory';
+ $('check').textContent=demoMode?'Try a fictional transfer with one missing file, one changed size and one addition.':
+  'Export ↓ Inventory before moving. Rescan here, then compare the old JSON with all scanned paths and sizes.';
+}
+function compareInventory(old){
+ if(!Array.isArray(old?.files)||!Number.isSafeInteger(old.skipped)||old.skipped<0||
+    (old.demo!==undefined && old.demo!==demoMode))throw Error('Choose a matching NoxForge inventory. Demo exports cannot check real files.');
+ const previous=new Map();
+ for(const row of old.files){
+  if(typeof row?.path!=='string'||!row.path||previous.has(row.path)||!Number.isSafeInteger(row.size)||row.size<0)
+   throw Error('Invalid inventory. Check for duplicate paths or invalid sizes.');
+  previous.set(row.path,row.size);
+ }
+ const changes=[];
+ let added=0,changed=0;
+ for(const {path,size} of stock.files){
+  if(!previous.has(path)){
+   added++;changes.push(['Added',path]);
+  }else if(previous.get(path)!==size){
+   changed++;changes.push(['Size changed',path+' · '+previous.get(path)+' → '+size+' bytes']);
+  }
+  previous.delete(path);
+ }
+ for(const path of previous.keys())changes.push(['Missing',path]);
+ const skipped=old.skipped+stock.skipped;
+ $('check').textContent=(demoMode?'Demo · ':'')+
+  (skipped?'Incomplete scan · '+skipped+' skipped across both scans. ':'')+
+  previous.size+' missing · '+changed+' resized · '+added+' added · '+(stock.files.length-added-changed)+' same path & size. Contents unchecked.';
+ $('dismiss').hidden=false;
+ let offset=0;
+ function render(){
+  for(const [label,value] of changes.slice(offset,offset+50)){
+   const line=document.createElement('div'),badge=document.createElement('span');
+   badge.className='tag';badge.textContent=label;
+   badge.style.color=label==='Added'?'#87f1d3':label==='Missing'?'#ffaabd':'#ffce94';
+   line.style.padding='6px 0';line.append(badge,'  ',value);$('changes').append(line);
+  }
+  offset+=50;$('nextChanges').hidden=offset>=changes.length;
+ }
+ $('nextChanges').onclick=render;render();
+}
+$('dismiss').onclick=resetCheck;
+$('compare').onclick=()=>{
+ if(!stock||busy)return;
+ if(!demoMode){$('baseline').click();return}
+ resetCheck();
+ compareInventory({demo:true,skipped:0,files:[
+  ...example.slice(1,-1),{...example[0],size:18e9},{path:'Code/StarCoder-Q4.gguf',size:4e9}
+ ]});
+};
+$('baseline').onchange=()=>task(async()=>{
+ const file=$('baseline').files[0];$('baseline').value='';
+ if(!file)return;
+ resetCheck();
+ try{
+  if(file.size>16*1024*1024)throw Error('Choose an inventory up to 16 MiB.');
+  compareInventory(JSON.parse(await file.text()));
+ }catch(e){$('check').textContent=e instanceof SyntaxError?'Invalid JSON. Choose an inventory export.':e.message}
+});
 function filterFiles(){
  if(!stock)return;
  const q=$('query').value.toLowerCase(),f=$('format').value;
@@ -299,7 +371,7 @@ function filterFiles(){
  $('blank').textContent=files.length?'':stock.files.length?'No matching files.':'Place model files in Models/ beside gui.py, for example Models/Chat/ or Models/Code/. Then select Rescan. Try demo to explore without weights.';
 }
 function showDrive(data,demo){
- stock=data;demoMode=demo;
+ stock=data;demoMode=demo;resetCheck();
  const totals=new Map(),files=data.files,total=files.reduce((t,r)=>t+r.size,0);
  for(const r of files)totals.set(r.group,(totals.get(r.group)||0)+r.size);
  $('scope').textContent=demo?'ILLUSTRATIVE DEMO':portableMode?'PORTABLE':'LOCAL';

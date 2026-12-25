@@ -1,8 +1,8 @@
 # NoxForge · Ta bibliothèque IA sur SSD
 
-Retrouve tes modèles après un changement de PC ou de lettre de lecteur. Explore les fichiers, vérifie la place disponible et conserve les conversations choisies sur le même disque.
+Tu as copié 300 Go de modèles sur un SSD. Quels fichiers manquent à l’arrivée ? NoxForge compare deux inventaires GGUF, Safetensors, ONNX et cinq autres formats, même si la lettre du lecteur a changé.
 
-**[Télécharger la v0.2.3](https://github.com/rafael12g/noxforge/releases/download/v0.2.3/noxforge-0.2.3.zip)** · [Guide SSD](PORTABLE.md#français) · [English](README.md) · [Feuille de route](ROADMAP.md#français)
+**[Télécharger le ZIP avec Drive check](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Version de développement · [Guide SSD](PORTABLE.md#français) · [English](README.md) · [Feuille de route](ROADMAP.md#français)
 
 ![Bibliothèque NoxForge avec fichiers et tailles de démonstration](media/library.png)
 
@@ -10,11 +10,17 @@ Retrouve tes modèles après un changement de PC ou de lettre de lecteur. Explor
 
 1. Extrais le ZIP sur ton SSD. Prévois Python 3.10+ et un navigateur sur le PC.
 2. Sous Windows, ouvre **Start-SSD.cmd**. Sous Linux ou macOS, lance `python3 gui.py --portable`.
-3. Clique sur **Try demo** pour voir les données fictives de la capture. Pour tes fichiers, place les poids dans **Models** à côté de gui.py puis clique sur **Rescan**.
+3. Clique sur **Try demo → Simulate drive move**. Repère le fichier absent, celui qui a changé de taille et le nouveau fichier. Les six modèles de départ sont fictifs.
 
 **Library** affiche les fichiers. **Models** liste les modèles servis par un moteur local déjà lancé. NoxForge ne charge pas encore directement les poids du SSD. **Save locally** conserve une copie en clair dans Workspace. Le lancement classique garde tes sauvegardes sur le PC.
 
-**[Test communautaire](https://github.com/rafael12g/noxforge/issues/new?template=portable.md)** — Crée un fichier vide Models/Chat/test.gguf, arrête NoxForge, renomme le dossier de l’application et relance-le. Le fichier apparaît-il toujours ? Les retours en français sont bienvenus.
+### Vérifier ta copie
+
+1. Place tes modèles dans `Models/`, clique sur **Rescan**, puis **↓ Inventory**. Garde le JSON privé, il contient les noms relatifs.
+2. Sur le PC de destination, ouvre NoxForge, clique sur **Rescan → Compare inventory** et sélectionne le JSON de départ.
+3. Vérifie les écarts avant de supprimer l’original. Les filtres sont ignorés. Un renommage apparaît comme une suppression et un ajout. Une taille identique ne garantit pas un contenu identique.
+
+**[Partager ton test dans la discussion #11](https://github.com/rafael12g/noxforge/issues/11)** · Indique ton OS, le type de disque et les compteurs. Garde les chemins et le JSON pour toi. Une étoile sur GitHub aide les autres utilisateurs à découvrir le projet.
 
 <p align="center">
 <a href="https://github.com/rafael12g/noxforge/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/rafael12g/noxforge?style=flat-square&amp;color=9dffe2"></a>
@@ -25,15 +31,15 @@ Retrouve tes modèles après un changement de PC ou de lettre de lecteur. Explor
 
 <p align="center"><b><a href="README.md">English</a> · <a href="ROADMAP.md#français">Feuille de route</a> · <a href="MODELS.md">Catalogue</a> · <a href="SUPPORT.md">Compatibilité</a> · <a href="CONTRIBUTING.md">Contribuer</a></b></p>
 
-## Ton IA répond-elle plus vite avec quatre ou huit threads ?
+## Test facultatif en ligne de commande · quatre ou huit threads ?
 
 NoxForge te permet de tester plusieurs réglages sur ton PC et de vérifier si le même réglage reste en tête quand tu inverses l’ordre des essais. Tu peux aussi discuter avec un modèle local et lui joindre un fichier texte.
 
 **Préversion web et terminal** · Gratuit · Sans compte · Sans envoi automatique de résultats
 
-**[Télécharger la préversion](https://github.com/rafael12g/noxforge/releases/tag/v0.2.3)** · [GIF](media/demo.gif)
+**[Ancienne version 0.2.3 sans Drive check](https://github.com/rafael12g/noxforge/releases/tag/v0.2.3)** · [GIF](media/demo.gif)
 
-## Essayer sans IA ni GPU
+### Lancer la simulation de performances
 
 Installe Git et Python 3.10 ou plus récent. Sous Windows, ouvre PowerShell et lance les commandes suivantes. Sous Linux ou macOS, remplace `py` par `python3`.
 
@@ -87,8 +93,8 @@ Tu peux retirer `--file README.fr.md` pour discuter sans pièce jointe. Tape `/q
 | Priorité | Objectif |
 |---|---|
 | Aujourd’hui | Bibliothèque portable, chat, comparaison de mesures et catalogue consultable avec `py noxforge.py catalog vision` |
-| Prochaine étape | Vérifier les quatre profils sur de vraies machines et importer les mesures de llama-bench |
-| Ensuite | Optimiser les réglages CPU/GPU, ajouter une interface graphique, les PDF et les images |
+| Prochaine étape | Vérifier les imports et reprendre les transferts interrompus |
+| Ensuite | Optimiser les réglages CPU/GPU, prendre en charge les PDF et les images |
 | À terme | Recherche documentaire hors ligne, profils communautaires et outils multimédias |
 
 Le [catalogue](MODELS.md) répertorie les pistes dans 30 catégories. La commande `models` affiche les identifiants disponibles sur le serveur. Aucune IA n’est livrée dans le dépôt.
