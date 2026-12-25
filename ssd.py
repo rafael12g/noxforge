@@ -1,4 +1,7 @@
 """One reviewed starter model and an opt-in, loopback-only llama.cpp child."""
+import ctypes
+import errno
+import sys
 import hashlib
 import http.client
 import json
@@ -108,17 +111,36 @@ def install(root, approved, progress=lambda n: None):
                 digest.update(chunk)
             if digest.hexdigest() != SHA:
                 raise ValueError("SHA-256 mismatch. Move the .part file aside before retrying.")
-        if os.name == "nt":
-            part.rename(dest)  # Windows refuses an existing target.
-        else:
-            try:
-                os.link(part, dest)
-            except FileExistsError:
-                raise ValueError("Destination now exists. Keeping partial file.") from None
-            except OSError as exc:
-                raise ValueError("Cannot hard-link on this volume. Verified .part retained.") from exc
-            part.unlink()
+        try:
+            publish(part, dest)
+        except FileExistsError:
+            raise ValueError("Destination now exists. Keeping partial file.") from None
+        except OSError as exc:
+            raise ValueError("Cannot rename safely on this volume. Verified .part retained.") from exc
         return plan
+
+
+def publish(part, dest):
+    """Atomic no-replace rename where possible, including on removable media."""
+    if os.name == "nt":
+        part.rename(dest)
+        return
+    args = (os.fsencode(part), os.fsencode(dest))
+    libc = ctypes.CDLL(None, use_errno=True)
+    if sys.platform.startswith("linux") and hasattr(libc, "renameat2"):
+        result = libc.renameat2(-100, args[0], -100, args[1], 1)  # RENAME_NOREPLACE
+    elif sys.platform == "darwin" and hasattr(libc, "renamex_np"):
+        result = libc.renamex_np(*args, 4)  # RENAME_EXCL
+    else:
+        result = None
+    if result == 0:
+        return
+    if result is not None:
+        err = ctypes.get_errno()
+        if err not in (errno.ENOSYS, errno.EINVAL, errno.ENOTSUP):
+            raise OSError(err, os.strerror(err))
+    os.link(part, dest)
+    part.unlink()
 
 
 def model_file(root, relative):
@@ -146,6 +168,12 @@ class Runtime:
     def __init__(self):
         self.binary = self.child = self.alias = None
         self.lock = threading.Lock()
+        self.closed = False
+
+    def close(self):
+        with self.lock:
+            self.closed = True
+        self.stop()
 
     def stop(self, expected=None):
         with self.lock:
@@ -162,7 +190,7 @@ class Runtime:
 
     def start(self, root, relative, port=8080):
         with self.lock:
-            if not self.binary:
+            if self.closed or not self.binary:
                 raise ValueError("Start gui.py with --llama-server PATH first.")
             if self.child and self.child.poll() is None:
                 raise ValueError("Stop the current SSD model first.")
