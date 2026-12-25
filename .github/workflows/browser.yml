@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
     paths: ['gui.py', 'ui.html', 'scripts/browser_test.py', '.github/workflows/browser.yml']
+  pull_request:
+    paths: ['gui.py', 'portable.py', 'ui.html', 'scripts/browser_test.py', '.github/workflows/browser.yml']
   workflow_dispatch:
 permissions:
   contents: read
