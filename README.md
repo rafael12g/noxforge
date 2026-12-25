@@ -1,8 +1,8 @@
 # NoxForge · A portable library for local AI
 
-Copied 300 GB of local AI models to another drive? Find missing files and size changes across GGUF, Safetensors, ONNX and five other formats, even when the drive letter changes.
+Carry local AI models on an external SSD, check a copy for missing files and chat with a GGUF using llama.cpp. Search eight formats across your library.
 
-**[Download ZIP with Drive check](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Development build · [SSD guide](PORTABLE.md) · [Français](README.fr.md) · [Roadmap](ROADMAP.md)
+**[Try Drive Check in your browser](https://rafael12g.github.io/noxforge/)** · **[Download ZIP with Drive check](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Development build · [SSD guide](PORTABLE.md) · [Français](README.fr.md) · [Roadmap](ROADMAP.md)
 
 ![NoxForge model library displaying the built-in illustrative collection](media/library.png)
 
@@ -12,7 +12,17 @@ Copied 300 GB of local AI models to another drive? Find missing files and size c
 2. Open **Start-SSD.cmd** on Windows or run `python3 gui.py --portable` on macOS and Linux.
 3. Select **Try demo → Simulate drive move**. Spot one missing file, one size change and one addition in a fictional six-file library.
 
-**Library** shows files. **Models** lists IDs served by an already running local engine. Direct launch from weights is still planned. **Save locally** writes a plain-text SQLite snapshot to Workspace in portable mode. Standard launch keeps the original home-folder location.
+**Library** shows files. **Models** lists IDs served by an already running local engine. Use **Launch & chat** for a trusted standalone GGUF. **Save locally** writes a plain-text SQLite snapshot to Workspace in portable mode. Standard launch keeps the original home-folder location.
+
+### Run a model from the drive
+
+From the extracted folder, point NoxForge at a trusted [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) server. Replace the example path.
+
+```sh
+python3 gui.py --portable --llama-server /path/to/llama-server
+```
+
+In **Library**, choose **Get Qwen2.5 0.5B** and review the 491 MB download, or select a standalone GGUF already in Models. Click **Launch & chat**. To switch, return to **Library → Stop SSD server**. [Windows, resume and limitations](PORTABLE.md#gguf) · [Real CPU test](https://github.com/rafael12g/noxforge/actions/runs/51801755194)
 
 ### Check your own copy
 
@@ -107,7 +117,7 @@ These are four connection profiles across two API formats. CI exercises simulate
 | Horizon | What you will be able to do |
 |---|---|
 | **Now** | Portable inventory, chat, search the [30-category atlas](MODELS.md), measure Ollama and compare two sweeps |
-| **Next** | Verify model imports and resume interrupted transfers |
+| **Next** | Expand the verified catalog and detect host memory |
 | **Then** | Compare CPU/GPU configurations, choose a profile in a desktop chat and inspect PDFs and screenshots |
 | **Long term** | Search offline references on the SSD, exchange opt-in hardware profiles and route tasks to specialist tools |
 

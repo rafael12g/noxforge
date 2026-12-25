@@ -2,7 +2,12 @@
 
 Changes on main are previews until a tag and release notes are published. [Roadmap](ROADMAP.md)
 
-## Unreleased · Drive check
+## Unreleased · SSD chat
+
+- Download a single reviewed Qwen starter with resume, SHA-256 verification and no silent overwrite.
+- Opt in to running a trusted llama-server from Library, chat and stop the managed child.
+
+### Drive check
 
 - Compare a private inventory JSON (up to 16 MiB) against the full scan in the browser. Review missing, resized and added paths, including warnings for skipped entries.
 - Try a simulated drive move with no weights installed. Matching paths and lengths do not verify contents.

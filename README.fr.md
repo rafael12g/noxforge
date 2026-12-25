@@ -1,8 +1,8 @@
 # NoxForge · Ta bibliothèque IA sur SSD
 
-Tu as copié 300 Go de modèles sur un SSD. Quels fichiers manquent à l’arrivée ? NoxForge compare deux inventaires GGUF, Safetensors, ONNX et cinq autres formats, même si la lettre du lecteur a changé.
+Retrouve tes modèles sur un SSD, vérifie une copie et ouvre un chat à partir d’un GGUF avec llama.cpp. Huit formats sont reconnus dans l’inventaire.
 
-**[Télécharger le ZIP avec Drive check](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Version de développement · [Guide SSD](PORTABLE.md#français) · [English](README.md) · [Feuille de route](ROADMAP.md#français)
+**[Essayer en ligne sans installation](https://rafael12g.github.io/noxforge/)** · **[Télécharger le ZIP avec Drive check](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Version de développement · [Guide SSD](PORTABLE.md#français) · [English](README.md) · [Feuille de route](ROADMAP.md#français)
 
 ![Bibliothèque NoxForge avec fichiers et tailles de démonstration](media/library.png)
 
@@ -12,7 +12,17 @@ Tu as copié 300 Go de modèles sur un SSD. Quels fichiers manquent à l’arriv
 2. Sous Windows, ouvre **Start-SSD.cmd**. Sous Linux ou macOS, lance `python3 gui.py --portable`.
 3. Clique sur **Try demo → Simulate drive move**. Repère le fichier absent, celui qui a changé de taille et le nouveau fichier. Les six modèles de départ sont fictifs.
 
-**Library** affiche les fichiers. **Models** liste les modèles servis par un moteur local déjà lancé. NoxForge ne charge pas encore directement les poids du SSD. **Save locally** conserve une copie en clair dans Workspace. Le lancement classique garde tes sauvegardes sur le PC.
+**Library** affiche les fichiers. **Models** liste les modèles servis par un moteur local déjà lancé. Utilise **Launch & chat** pour un GGUF de confiance en un seul fichier. **Save locally** conserve une copie en clair dans Workspace. Le lancement classique garde tes sauvegardes sur le PC.
+
+### Lancer un modèle depuis le SSD
+
+Sous Windows, ouvre PowerShell dans le dossier extrait et adapte le chemin du serveur [llama.cpp](https://github.com/ggml-org/llama.cpp/releases).
+
+```powershell
+py -3 gui.py --portable --llama-server "C:\IA\llama.cpp\llama-server.exe"
+```
+
+Dans **Library**, clique sur **Get Qwen2.5 0.5B** et confirme le téléchargement de 491 Mo, ou choisis un GGUF déjà présent dans Models. Clique sur **Launch & chat**. Pour changer de modèle, retourne dans **Library → Stop SSD server**. [Reprise, limites et autres systèmes](PORTABLE.md#gguf) · [Test réel sur CPU](https://github.com/rafael12g/noxforge/actions/runs/51801755194)
 
 ### Vérifier ta copie
 
@@ -93,7 +103,7 @@ Tu peux retirer `--file README.fr.md` pour discuter sans pièce jointe. Tape `/q
 | Priorité | Objectif |
 |---|---|
 | Aujourd’hui | Bibliothèque portable, chat, comparaison de mesures et catalogue consultable avec `py noxforge.py catalog vision` |
-| Prochaine étape | Vérifier les imports et reprendre les transferts interrompus |
+| Prochaine étape | Élargir le catalogue vérifié et détecter la mémoire disponible |
 | Ensuite | Optimiser les réglages CPU/GPU, prendre en charge les PDF et les images |
 | À terme | Recherche documentaire hors ligne, profils communautaires et outils multimédias |
 
