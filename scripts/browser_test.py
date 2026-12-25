@@ -1,4 +1,4 @@
-import gui, threading, tempfile
+import gui, threading, tempfile, shutil, json
 from pathlib import Path
 storage=tempfile.TemporaryDirectory()
 gui.local_tools.DATABASE=Path(storage.name)/"test.db"
@@ -16,6 +16,14 @@ def delayed(port, model, messages):
         yield from original(port, model, messages)
 
 gui.stream_reply = delayed
+source=gui.ROOT
+gui.ROOT=Path(storage.name)
+shutil.copytree(source/'results',gui.ROOT/'results')
+shutil.copy(source/'ui.html',gui.ROOT)
+folder=gui.ROOT/'Models'
+folder.mkdir()
+for name in ['keep','resize','missing']:
+ (folder/(name+'.gguf')).write_bytes(b'old')
 srv=gui.server()
 mock=HTTPServer(('127.0.0.1',0),Runtime)
 mock.calls=[]
@@ -31,10 +39,42 @@ with sync_playwright() as pw:
  p.click('#sample')
  p.wait_for_selector('#filelist tr')
  p.screenshot(path='dashboard.png',full_page=True)
+ p.click('#compare')
+ assert '1 missing · 1 resized · 1 added · 4 same' in p.inner_text('#check')
+ p.set_viewport_size({'width':390,'height':830})
+ assert p.evaluate('document.body.scrollWidth') <= 390
+ p.set_viewport_size({'width':1380,'height':920})
  p.fill('#query','Coder')
  assert p.locator('#filelist tr').count()==1
  p.click('#scan')
  p.wait_for_selector('#scope:text("LOCAL")')
+ p.once('dialog',lambda d:d.accept())
+ with p.expect_download() as exported:p.click('#manifest')
+ baseline=exported.value.path()
+ (folder/'missing.gguf').unlink()
+ (folder/'resize.gguf').write_bytes(b'new size')
+ (folder/'added.onnx').touch()
+ p.click('#scan')
+ p.wait_for_selector('#filelist:has-text("added.onnx")')
+ p.fill('#query','keep')
+ p.set_input_files('#baseline',baseline)
+ p.wait_for_selector('#check:has-text("1 missing · 1 resized · 1 added · 1 same")')
+ assert 'missing.gguf' in p.inner_text('#changes')
+ def check_json(data,expected):
+  p.set_input_files('#baseline',dict(name='test.json',mimeType='application/json',buffer=data))
+  p.wait_for_selector('#check:has-text("'+expected+'")')
+ check_json(b'{','Invalid JSON')
+ assert not p.inner_text('#changes')
+ old=json.loads(baseline.read_bytes())
+ old['demo']=True
+ check_json(json.dumps(old).encode(),'Demo exports')
+ old['demo']=False
+ old['skipped']=1
+ old['files'][0]['path']='<img src=x>'
+ check_json(json.dumps(old).encode(),'Incomplete scan')
+ assert p.locator('#changes img').count()==0
+ old['files'].append(old['files'][0])
+ check_json(json.dumps(old).encode(),'duplicate paths')
  p.click('button[data-page=lab]')
  p.click('#tabs button:nth-child(2)')
  assert p.locator('#plot circle').count()==10

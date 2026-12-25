@@ -1,8 +1,8 @@
 # NoxForge · A portable library for local AI
 
-Move your collection between computers without rebuilding a list of drive paths. Find model files, see what takes up space and keep selected chats on the same SSD.
+Copied 300 GB of local AI models to another drive? Find missing files and size changes across GGUF, Safetensors, ONNX and five other formats, even when the drive letter changes.
 
-**[Download 0.2.3](https://github.com/rafael12g/noxforge/releases/download/v0.2.3/noxforge-0.2.3.zip)** · [SSD guide](PORTABLE.md) · [Français](README.fr.md) · [Roadmap](ROADMAP.md)
+**[Download ZIP with Drive check](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Development build · [SSD guide](PORTABLE.md) · [Français](README.fr.md) · [Roadmap](ROADMAP.md)
 
 ![NoxForge model library displaying the built-in illustrative collection](media/library.png)
 
@@ -10,11 +10,17 @@ Move your collection between computers without rebuilding a list of drive paths.
 
 1. Extract the ZIP onto a trusted drive. The host needs Python 3.10+ and a browser.
 2. Open **Start-SSD.cmd** on Windows or run `python3 gui.py --portable` on macOS and Linux.
-3. Choose **Try demo** for the fictional sizes and files pictured above. For your own collection, place weights in **Models** beside gui.py, then choose **Rescan**.
+3. Select **Try demo → Simulate drive move**. Spot one missing file, one size change and one addition in a fictional six-file library.
 
 **Library** shows files. **Models** lists IDs served by an already running local engine. Direct launch from weights is still planned. **Save locally** writes a plain-text SQLite snapshot to Workspace in portable mode. Standard launch keeps the original home-folder location.
 
-**[Try the drive move test](https://github.com/rafael12g/noxforge/issues/new?template=portable.md)** — Create an empty Models/Chat/test.gguf, stop NoxForge, rename the application folder and restart. Does the file still show up? Reports from older laptops and removable drives are especially welcome.
+### Check your own copy
+
+1. Put your models in `Models/`, select **Rescan**, then **↓ Inventory**. Keep the JSON private. It contains relative filenames.
+2. Open NoxForge on the destination computer, select **Rescan → Compare inventory** and choose the original JSON.
+3. Review differences before removing the originals. Filters are ignored. Renames appear as a missing file and an addition. Equal sizes do not prove equal contents.
+
+**[Share your drive test in #11](https://github.com/rafael12g/noxforge/issues/11)** · Include your OS, drive type and counts. Keep paths and JSON private. If this helped you catch a missing file, consider starring NoxForge.
 
 <p align="center">
 <a href="https://github.com/rafael12g/noxforge/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/rafael12g/noxforge?style=flat-square&amp;color=9dffe2"></a>
@@ -33,15 +39,15 @@ Move your collection between computers without rebuilding a list of drive paths.
   <b><a href="README.fr.md">Français</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="MODELS.md">Model atlas</a> · <a href="SUPPORT.md">Engine support</a> · <a href="CONTRIBUTING.md">Contribute</a></b>
 </p>
 
-## Are eight threads actually faster than four?
+## Optional CLI benchmark · four threads or eight?
 
 NoxForge is a free Python toolkit for local AI. Run a model with several thread counts, reverse the order and find out whether the same setting still leads. Turn the result into a Markdown table you can share without publishing your raw report.
 
 **Browser and CLI preview** · Standard library only · No account · No automatic uploads
 
-**[Download the preview](https://github.com/rafael12g/noxforge/releases/tag/v0.2.3)** · [GIF](media/demo.gif)
+**[Previous 0.2.3 release without Drive check](https://github.com/rafael12g/noxforge/releases/tag/v0.2.3)** · [GIF](media/demo.gif)
 
-## Try it without a model
+### Run the synthetic benchmark
 
 With Git and Python 3.10 or later, run the following. Substitute `py` on Windows or `python3` on Linux and macOS if needed.
 
@@ -101,7 +107,7 @@ These are four connection profiles across two API formats. CI exercises simulate
 | Horizon | What you will be able to do |
 |---|---|
 | **Now** | Portable inventory, chat, search the [30-category atlas](MODELS.md), measure Ollama and compare two sweeps |
-| **Next** | Reproduce results on real engines, import llama-bench measurements and distinguish prompt speed from generation |
+| **Next** | Verify model imports and resume interrupted transfers |
 | **Then** | Compare CPU/GPU configurations, choose a profile in a desktop chat and inspect PDFs and screenshots |
 | **Long term** | Search offline references on the SSD, exchange opt-in hardware profiles and route tasks to specialist tools |
 
