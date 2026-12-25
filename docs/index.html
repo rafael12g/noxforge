@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Try NoxForge Drive Check. Spot missing GGUF, Safetensors and ONNX files in a simulated local AI library transfer. No installation or uploads.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>NoxForge • Drive check</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0c14;color:#f6f7ff;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1040px,92%);margin:auto;padding-bottom:50px}
+nav,header,footer,.line,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav{padding:22px 0;border-bottom:1px solid #2c2e40}
+strong{font-size:21px;letter-spacing:-.7px;display:flex;align-items:center;gap:10px}
+svg{color:#86f4d1}a{color:#95f5d6;text-underline-offset:4px}
+button,.primary{font:inherit;font-weight:650;cursor:pointer;background:#202233;color:white;border:1px solid #3a3b50;padding:8px 15px;border-radius:9px}
+.primary{padding:13px 20px;background:#88f5d2;color:#0b2321;text-decoration:none;border:none}
+button:hover,.primary:hover{filter:brightness(1.15)}
+header{padding:44px 0 30px}
+h1{font-size:clamp(32px,5vw,57px);letter-spacing:-.055em;line-height:1.04;margin:12px 0}
+p{margin:8px 0;color:#b5b8cf}small{color:#92efcf;font:bold 12px monospace;letter-spacing:1.4px}
+section{background:#151623;border:1px solid #303146;border-radius:18px;padding:24px}
+.drives{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:0 0 21px}
+.bar{display:flex;height:12px;gap:3px;margin-top:12px}
+.bar i{border-radius:3px}
+.row{display:grid;grid-template-columns:1fr 90px 90px 140px;align-items:center;gap:10px;padding:13px 0;border-top:1px solid #2b2c3d;font:14px/1.4 monospace}
+.row span:first-child{overflow-wrap:anywhere}
+.row span:last-child{text-align:right;font:600 14px system-ui}
+.row:first-child{font:13px system-ui;color:#b6b9d1}
+#result{color:#a7f5dc;margin:12px 0 18px;font-weight:600}
+footer{padding-top:24px}footer p{max-width:570px;font-size:14px}
+@media(max-width:680px){section{padding:15px}.row{grid-template-columns:1fr 1fr auto;font-size:12px}.row span:first-child{grid-column:1/-1}.drives{gap:12px;font-size:14px}header{padding:26px 0 16px}.actions{gap:10px}nav{font-size:14px}}
+</style>
+<main>
+<nav><strong><svg width="35" height="35" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" aria-hidden="true">
+<ellipse rx="18" ry="9" transform="rotate(-45)"/><ellipse rx="18" ry="9"/><ellipse rx="18" ry="9" transform="rotate(45)"/><ellipse rx="18" ry="9" transform="rotate(90)"/></svg>NoxForge</strong>
+<div class="actions"><a href="https://github.com/rafael12g/noxforge">GitHub ↗</a><button id="lang">FR</button></div></nav>
+<header><div><small id="label"></small><h1 id="title"></h1><p id="subtitle"></p></div>
+<button class="primary" id="run"></button></header>
+<section>
+<div class="drives" id="drives"></div>
+<div id="result" role="status"></div>
+<div id="list"></div>
+</section>
+<footer><p id="note"></p>
+<div class="actions"><a id="feedback" href="https://github.com/rafael12g/noxforge/issues/11"></a>
+<a class="primary" id="download" href="https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip"></a></div></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let fr=navigator.language.startsWith('fr'), checked=false;
+const tr=(en,french)=>fr?french:en;
+const source={'Chat/Qwen-Q4.gguf':17.2,'Code/Coder-Q5.gguf':10.4,'Vision/Gemma.gguf':7.4,'Audio/Whisper.onnx':3.1,'Embeddings/BGE.safetensors':1.1};
+const copy={...source,'Chat/Small.gguf':1.9};
+delete copy['Embeddings/BGE.safetensors'];
+copy['Vision/Gemma.gguf']=6.6;
+const colors=['#8af1d1','#b7a3ff','#81b6ff','#ffbf81','#ffa9bd','#e4df80'];
+const files=Object.keys({...source,...copy});
+function size(n){return n===undefined?'—':n.toFixed(1).replace('.',fr?',':'.')+tr(' GB',' Go')}
+function render(){
+ document.documentElement.lang=fr?'fr':'en';
+ el('lang').textContent=fr?'EN':'FR';
+ el('label').textContent=tr('DRIVE CHECK  /  SIMULATED COPY','DRIVE CHECK  /  COPIE SIMULÉE');
+ el('title').textContent=tr('Same size. Same models?','Même taille. Mêmes modèles ?');
+ el('subtitle').textContent=tr('Five files on each drive. Can you spot what changed?','Cinq fichiers sur chaque disque. Tu repères les différences ?');
+ el('run').textContent=checked?tr('Reset demo','Recommencer'):tr('Compare drives →','Comparer les disques →');
+ el('drives').replaceChildren();
+ for(const [name,drive] of [['E: / '+tr('Original','Source'),source],['F: / '+tr('Copy','Copie'),copy]]){
+  const block=document.createElement('div'),line=document.createElement('div'),bar=document.createElement('div');
+  line.className='line';bar.className='bar';
+  line.append(name,sizeTotal(drive));
+  for(const [file,n] of Object.entries(drive)){
+   const part=document.createElement('i');part.style.flex=n;part.style.background=colors[files.indexOf(file)];part.title=file;bar.append(part);
+  }
+  block.append(line,bar);el('drives').append(block);
+ }
+ const labels=[tr('Missing','Absent'),tr('Resized','Taille modifiée'),tr('Added','Ajouté'),tr('Same size','Même taille')];
+ const rows=files.map(file=>{
+  const a=source[file],b=copy[file];
+  return {file,a,b,state:b===undefined?0:a===undefined?2:a!==b?1:3};
+ });
+ if(checked)rows.sort((x,y)=>x.state-y.state);
+ el('result').textContent=checked?tr('Differences','Différences')+' · '+rows.filter(r=>r.state!==3).length:tr('Compare relative paths and sizes','Comparaison des chemins relatifs et des tailles');
+ el('list').replaceChildren();
+ function row(fields,color){
+  const line=document.createElement('div');line.className='row';
+  for(const value of fields){const cell=document.createElement('span');cell.textContent=value;line.append(cell)}
+  if(color)line.lastChild.style.color=color;
+  el('list').append(line);
+ }
+ row([tr('Model file','Fichier'),'E:','F:',tr('Status','État')]);
+ for(const r of rows)row([r.file,size(r.a),size(r.b),checked?labels[r.state]:'—'],checked?['#ffa9bd','#ffbf81','#8af1d1','#b5b8cf'][r.state]:null);
+ el('note').textContent=tr('Fictional files. This demo never reads your drive. Matching sizes cannot verify contents. To check your own SSD, use the Python 3.10+ app.','Fichiers fictifs. La démo ne lit jamais ton disque. Une taille identique ne garantit pas un contenu identique. Pour ton SSD, utilise l’application avec Python 3.10+.');
+ el('feedback').textContent=tr('Share a test','Partager un test');
+ el('download').textContent=tr('Get NoxForge ↓','Télécharger NoxForge ↓');
+}
+function sizeTotal(drive){
+ const b=document.createElement('b');b.textContent=size(Object.values(drive).reduce((a,b)=>a+b,0));return b;
+}
+el('lang').onclick=()=>{fr=!fr;render()};
+el('run').onclick=()=>{checked=!checked;render()};
+render();
+</script>
+</html>

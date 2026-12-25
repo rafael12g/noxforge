@@ -4,6 +4,8 @@ Tu as copié 300 Go de modèles sur un SSD. Quels fichiers manquent à l’arriv
 
 **[Télécharger le ZIP avec Drive check](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Version de développement · [Guide SSD](PORTABLE.md#français) · [English](README.md) · [Feuille de route](ROADMAP.md#français)
 
+**Démo sans installation** · Extrais le ZIP, ouvre [docs/index.html](docs/index.html) dans ton navigateur et clique sur **Comparer les disques**. Les deux inventaires fictifs font 39,2 Go chacun. Retrouveras-tu les trois différences ?
+
 ![Bibliothèque NoxForge avec fichiers et tailles de démonstration](media/library.png)
 
 ### Essayer sans GPU ni modèle
