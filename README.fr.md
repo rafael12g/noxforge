@@ -75,6 +75,10 @@ py noxforge.py compare aller.json retour.json
 
 Un seul fichier suffit pour obtenir un tableau avec `py noxforge.py summary aller.json`. Les fichiers existants sont protégés contre l’écrasement. Utilise de nouveaux noms pour répéter les tests. Le serveur peut ignorer le nombre de threads demandé. NoxForge ne modifie aucun réglage permanent.
 
+**Exemple fictif.** À l’aller, on mesure 13, 16 et 17 jetons/s avec 4 threads, contre 12, 13 et 14 avec 8 threads. La médiane est meilleure avec 4 threads (16 contre 13), mais le plus lent des trois essais (13) reste en dessous du meilleur essai à 8 threads (14). Les plages se chevauchent. Même si les 4 threads gagnent nettement au retour, `compare` affiche **Inconclusive**.
+
+Refais l’aller et le retour en inversant l’ordre des configurations. Garde le même modèle, la même version du moteur, la même consigne, les mêmes paramètres et le même nombre d’essais. Conserve le même mode d’alimentation et ferme les applications en arrière-plan.
+
 **[Participe au premier essai communautaire](https://github.com/rafael12g/noxforge/issues/2)** en publiant le tableau relu et les paramètres utiles. Un résultat indécis nous intéresse aussi. Garde les rapports JSON bruts sur ta machine.
 
 ## Discuter et joindre un document
