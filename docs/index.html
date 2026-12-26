@@ -4,7 +4,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Try NoxForge Drive Check. Spot missing GGUF, Safetensors and ONNX files in a simulated local AI library transfer. No installation or uploads.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>NoxForge • Drive check</title>
+<title>NoxForge Drive Check · Compare a local AI model library on SSD</title>
+<link rel="canonical" href="https://rafael12g.github.io/noxforge/">
+<meta property="og:title" content="Two 39.2 GB drives. Can you spot the three differences?">
+<meta property="og:description" content="Try NoxForge Drive Check with a fictional AI model library. No installation or uploads.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rafael12g.github.io/noxforge/">
+<meta property="og:image" content="https://raw.githubusercontent.com/rafael12g/noxforge/main/media/library.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b0c14;color:#f6f7ff;font:16px/1.5 system-ui,sans-serif}
@@ -34,7 +41,7 @@ footer{padding-top:24px}footer p{max-width:570px;font-size:14px}
 <main>
 <nav><strong><svg width="35" height="35" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" aria-hidden="true">
 <ellipse rx="18" ry="9" transform="rotate(-45)"/><ellipse rx="18" ry="9"/><ellipse rx="18" ry="9" transform="rotate(45)"/><ellipse rx="18" ry="9" transform="rotate(90)"/></svg>NoxForge</strong>
-<div class="actions"><a href="https://github.com/rafael12g/noxforge">GitHub ↗</a><button id="lang">FR</button></div></nav>
+<div class="actions"><a href="https://github.com/rafael12g/noxforge">GitHub ↗</a><button id="share"></button><button id="lang">FR</button></div></nav>
 <header><div><small id="label"></small><h1 id="title"></h1><p id="subtitle"></p></div>
 <button class="primary" id="run"></button></header>
 <section>
@@ -48,7 +55,8 @@ footer{padding-top:24px}footer p{max-width:570px;font-size:14px}
 </main>
 <script>
 const el=id=>document.getElementById(id);
-let fr=navigator.language.startsWith('fr'), checked=false;
+const lang=new URLSearchParams(location.search).get('lang');
+let fr=lang==='fr'||(lang!=='en'&&navigator.language.startsWith('fr')), checked=false;
 const tr=(en,french)=>fr?french:en;
 const source={'Chat/Qwen-Q4.gguf':17.2,'Code/Coder-Q5.gguf':10.4,'Vision/Gemma.gguf':7.4,'Audio/Whisper.onnx':3.1,'Embeddings/BGE.safetensors':1.1};
 const copy={...source,'Chat/Small.gguf':1.9};
@@ -60,6 +68,7 @@ function size(n){return n===undefined?'—':n.toFixed(1).replace('.',fr?',':'.')
 function render(){
  document.documentElement.lang=fr?'fr':'en';
  el('lang').textContent=fr?'EN':'FR';
+ el('share').textContent=tr('Copy demo link','Copier le lien');
  el('label').textContent=tr('DRIVE CHECK  /  SIMULATED COPY','DRIVE CHECK  /  COPIE SIMULÉE');
  el('title').textContent=tr('Same size. Same models?','Même taille. Mêmes modèles ?');
  el('subtitle').textContent=tr('Five files on each drive. Can you spot what changed?','Cinq fichiers sur chaque disque. Tu repères les différences ?');
@@ -97,6 +106,13 @@ function render(){
 function sizeTotal(drive){
  const b=document.createElement('b');b.textContent=size(Object.values(drive).reduce((a,b)=>a+b,0));return b;
 }
+el('share').onclick=async()=>{
+ const url='https://rafael12g.github.io/noxforge/?lang='+tr('en','fr');
+ try{
+  await navigator.clipboard.writeText(url);
+  el('share').textContent=tr('Link copied','Lien copié');
+ }catch{window.prompt(tr('Copy demo link','Copie le lien de la démo'),url)}
+};
 el('lang').onclick=()=>{fr=!fr;render()};
 el('run').onclick=()=>{checked=!checked;render()};
 render();
