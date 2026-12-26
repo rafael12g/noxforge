@@ -1,10 +1,12 @@
 # NoxForge · Ta bibliothèque IA sur SSD
 
-Retrouve tes modèles sur un SSD, vérifie une copie et ouvre un chat à partir d’un GGUF avec llama.cpp. Huit formats sont reconnus dans l’inventaire.
+**Même taille, trois différences.** Deux SSD affichent 39,2 Go chacun. Pourtant, il manque un modèle, un autre a changé de taille et un troisième a été ajouté.
 
-**[Essayer en ligne sans installation](https://rafael12g.github.io/noxforge/)** · **[Télécharger le ZIP avec Drive check](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Version de développement · [Guide SSD](PORTABLE.md#français) · [English](README.md) · [Feuille de route](ROADMAP.md#français)
+**[Essayer en ligne sans installation](https://rafael12g.github.io/noxforge/?lang=fr)** · **[Télécharger NoxForge](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Version de développement · [Guide SSD](PORTABLE.md#français) · [English](README.md) · [Feuille de route](ROADMAP.md#français)
 
-**Démo sans installation** · Extrais le ZIP, ouvre [docs/index.html](docs/index.html) dans ton navigateur et clique sur **Comparer les disques**. Les deux inventaires fictifs font 39,2 Go chacun. Retrouveras-tu les trois différences ?
+[![Démo fictive · comparer les deux SSD](media/drive-check.svg)](https://rafael12g.github.io/noxforge/?lang=fr)
+
+Inventorie huit formats dont GGUF, Safetensors et ONNX sur ton SSD externe. Compare les chemins et les tailles hors ligne, puis lance un GGUF avec llama.cpp. [Démo hors ligne](docs/index.html) dans le ZIP.
 
 ![Bibliothèque NoxForge avec fichiers et tailles de démonstration](media/library.png)
 
