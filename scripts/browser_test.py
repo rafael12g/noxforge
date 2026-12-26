@@ -138,5 +138,14 @@ with sync_playwright() as pw:
  assert demo.evaluate('document.body.scrollWidth')<=390
  demo.click('#run')
  assert 'Différences' not in demo.inner_text('#result')
+ demo.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async url=>window.copied=url}})")
+ demo.click('#share')
+ assert demo.evaluate('window.copied')=='https://rafael12g.github.io/noxforge/?lang=fr'
+ demo.set_viewport_size({'width':360,'height':800})
+ demo.goto((source/'docs/index.html').as_uri()+'?lang=fr')
+ assert demo.locator('html').get_attribute('lang')=='fr'
+ demo.click('#run')
+ assert demo.inner_text('#result')=='Différences · 3'
+ assert demo.evaluate('document.body.scrollWidth')<=360
  assert all(url.startswith('file:') for url in requests)
  print('OK')
