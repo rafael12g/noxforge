@@ -1,10 +1,12 @@
 # NoxForge · A portable library for local AI
 
-Carry local AI models on an external SSD, check a copy for missing files and chat with a GGUF using llama.cpp. Search eight formats across your library.
+**Same size, three differences.** Both drives show 39.2 GB. One model is missing, another changed size and a third was added.
 
-**[Try Drive Check in your browser](https://rafael12g.github.io/noxforge/)** · **[Download ZIP with Drive check](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Development build · [SSD guide](PORTABLE.md) · [Français](README.fr.md) · [Roadmap](ROADMAP.md)
+**[Try Drive Check in your browser](https://rafael12g.github.io/noxforge/?lang=en)** · **[Download NoxForge ZIP](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Development build · [SSD guide](PORTABLE.md) · [Français](README.fr.md) · [Roadmap](ROADMAP.md)
 
-**No-install demo** · Extract the ZIP, open [docs/index.html](docs/index.html) in your browser and choose **Compare drives**. Both fictional libraries total 39.2 GB. Can you spot all three differences?
+[![Simulated transfer · compare the two drives](media/drive-check.svg)](https://rafael12g.github.io/noxforge/?lang=en)
+
+Index eight formats including GGUF, Safetensors and ONNX on an external SSD. Compare paths and sizes offline, then chat with a GGUF using llama.cpp. The ZIP includes the [offline demo](docs/index.html).
 
 ![NoxForge model library displaying the built-in illustrative collection](media/library.png)
 
