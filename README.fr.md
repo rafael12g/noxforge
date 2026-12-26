@@ -75,7 +75,7 @@ py noxforge.py bench MODEL_ID --threads 8 4 2 --runs 5 --out retour.json
 py noxforge.py compare aller.json retour.json
 ```
 
-Un seul fichier suffit pour obtenir un tableau avec `py noxforge.py summary aller.json`. Les fichiers existants sont protégés contre l’écrasement. Utilise de nouveaux noms pour répéter les tests. Le serveur peut ignorer le nombre de threads demandé. NoxForge ne modifie aucun réglage permanent.
+Un seul fichier suffit pour obtenir un tableau avec `py noxforge.py summary aller.json`. Ajoute `--ranges` pour afficher les débits de génération minimal et maximal enregistrés. Les fichiers existants sont protégés contre l’écrasement. Utilise de nouveaux noms pour répéter les tests. Le serveur peut ignorer le nombre de threads demandé. NoxForge ne modifie aucun réglage permanent.
 
 **Exemple fictif.** À l’aller, on mesure 13, 16 et 17 jetons/s avec 4 threads, contre 12, 13 et 14 avec 8 threads. La médiane est meilleure avec 4 threads (16 contre 13), mais le plus lent des trois essais (13) reste en dessous du meilleur essai à 8 threads (14). Les plages se chevauchent. Même si les 4 threads gagnent nettement au retour, `compare` affiche **Inconclusive**.
 

@@ -12,16 +12,18 @@ import noxforge as nx
 
 
 class SummaryTests(unittest.TestCase):
-    def run_summary(self, report):
+    def run_summary(self, report, *flags):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "run.json"
             path.write_text(json.dumps(report), encoding="utf-8")
+            before = path.read_bytes()
             with (
-                patch("sys.argv", ["noxforge.py", "summary", str(path)]),
+                patch("sys.argv", ["noxforge.py", "summary", str(path), *flags]),
                 patch.object(nx, "request", side_effect=AssertionError("offline only")),
                 redirect_stdout(io.StringIO()) as output,
             ):
                 nx.main()
+            self.assertEqual(path.read_bytes(), before)
             return output.getvalue()
 
     def test_offline_summary_only_prints_measurements(self):
@@ -42,6 +44,43 @@ class SummaryTests(unittest.TestCase):
             "| n/a | n/a | n/a |\n"
             "| 1 | n/a | n/a |\n"
         ))
+
+    def test_summary_ranges_only_prints_measurements(self):
+        report = {
+            "protocol": 1, "model": "private-model", "arch": "private-host",
+            "digest": "private-digest",
+            "profiles": [
+                {"threads": 8, "samples": [{"tps": 5.257}, {"tps": 4.123}, {"tps": 5}],
+                 "median_tps": 5},
+                {"threads": 2, "samples": [{"tps": 3}], "median_tps": 3},
+                {"threads": 1, "samples": []},
+                {"threads": 4},
+                {"threads": 6, "samples": None},
+                {"threads": "private | host", "samples": {"tps": 4}},
+            ],
+        }
+        self.assertEqual(self.run_summary(report, "--ranges"), (
+            "| Threads | Samples | Median tok/s | Min tok/s | Max tok/s |\n"
+            "| ---: | ---: | ---: | ---: | ---: |\n"
+            "| 8 | 3 | 5.00 | 4.12 | 5.26 |\n"
+            "| 2 | 1 | 3.00 | 3.00 | 3.00 |\n"
+            "| 1 | 0 | n/a | n/a | n/a |\n"
+            "| 4 | n/a | n/a | n/a | n/a |\n"
+            "| 6 | n/a | n/a | n/a | n/a |\n"
+            "| n/a | n/a | n/a | n/a | n/a |\n"
+        ))
+
+    def test_summary_ranges_rejects_whole_list_with_invalid_sample(self):
+        invalid = [None, "private-host", {}, {"tps": None}, {"tps": True},
+                   {"tps": "5"}, {"tps": 0}, {"tps": -1}, {"tps": float("nan")},
+                   {"tps": float("inf")}, {"tps": -float("inf")}, {"tps": 10**320}]
+        for sample in invalid:
+            with self.subTest(sample=sample):
+                report = {"protocol": 1, "profiles": [
+                    {"threads": 2, "samples": [{"tps": 4}, sample], "median_tps": 4},
+                ]}
+                self.assertEqual(self.run_summary(report, "--ranges").splitlines()[-1],
+                                 "| 2 | 2 | 4.00 | n/a | n/a |")
 
     def test_invalid_report(self):
         for report in [None, {"protocol": 1}, {"protocol": 2, "profiles": [{}]},

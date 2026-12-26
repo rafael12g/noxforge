@@ -229,7 +229,18 @@ def read_report(path):
         raise ValueError("Cannot read the benchmark JSON.") from exc
 
 
-def summary(path):
+def _sample_range(samples):
+    if not isinstance(samples, list) or not samples:
+        return "n/a", "n/a"
+    rates = []
+    for sample in samples:
+        if not isinstance(sample, dict) or not _number(sample.get("tps")):
+            return "n/a", "n/a"
+        rates.append(sample["tps"])
+    return f"{min(rates):.2f}", f"{max(rates):.2f}"
+
+
+def summary(path, ranges=False):
     report = read_report(path)
     profiles = report.get("profiles") if isinstance(report, dict) else None
     if (not isinstance(profiles, list) or not profiles
@@ -237,8 +248,9 @@ def summary(path):
             or not all(isinstance(p, dict) for p in profiles)):
         raise ValueError("Expected a Protocol 1 report with benchmark profiles.")
 
-    print("| Threads | Samples | Median tok/s |")
-    print("| ---: | ---: | ---: |")
+    print("| Threads | Samples | Median tok/s |"
+          + (" Min tok/s | Max tok/s |" if ranges else ""))
+    print("| ---: | ---: | ---: |" + (" ---: | ---: |" if ranges else ""))
     for profile in profiles:
         threads = profile.get("threads")
         samples = profile.get("samples")
@@ -249,7 +261,11 @@ def summary(path):
         rate = "n/a"
         if type(median) in (int, float) and 0 <= median <= sys.float_info.max:
             rate = f"{median:.2f}"
-        print(f"| {threads} | {count} | {rate} |")
+        row = f"| {threads} | {count} | {rate} |"
+        if ranges:
+            low, high = _sample_range(samples)
+            row += f" {low} | {high} |"
+        print(row)
 
 
 def main():
@@ -270,6 +286,7 @@ def main():
     b.add_argument("--out", type=Path)
     s = sub.add_parser("summary", help="Print a Protocol 1 report as Markdown offline")
     s.add_argument("report", type=Path)
+    s.add_argument("--ranges", action="store_true", help="Include min and max sample tok/s")
     pair = sub.add_parser("compare", help="Check forward and reverse Protocol 1 sweeps")
     pair.add_argument("forward", type=Path)
     pair.add_argument("reverse", type=Path)
@@ -295,7 +312,7 @@ def main():
     if args.cmd == "compare":
         return compare(read_report(args.forward), read_report(args.reverse))
     if args.cmd == "summary":
-        return summary(args.report)
+        return summary(args.report, ranges=args.ranges)
     if args.cmd == "catalog":
         return catalog(args.query)
     if args.cmd in ("models", "chat"):

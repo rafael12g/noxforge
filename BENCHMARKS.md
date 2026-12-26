@@ -15,7 +15,7 @@ python noxforge.py bench MODEL_ID --threads 8 4 2 --runs 5 --out reverse.json
 python noxforge.py compare forward.json reverse.json
 ```
 
-For a single file, `python noxforge.py summary forward.json` prints the recorded median, thread and sample counts. It tolerates missing measurements. Use `compare` for the stricter checks.
+For a single file, `python noxforge.py summary forward.json` prints the recorded median, thread and sample counts. It tolerates missing measurements. To see the spread in each setting, use `python noxforge.py summary forward.json --ranges`. The extra **Min tok/s** and **Max tok/s** columns show the smallest and largest recorded generation rates to two decimals. Both are `n/a` if the sample list is missing, empty or contains any invalid rate (not a positive finite number). The default table is unchanged. Neither summary prints model or host identifiers, accesses the server or modifies the report. Use `compare` for the stricter checks; the summary does not verify reported speeds against raw counters.
 
 ## Read the table
 

@@ -83,7 +83,7 @@ python noxforge.py bench MODEL_ID --threads 8 4 2 --runs 5 --out reverse.json
 python noxforge.py compare forward.json reverse.json
 ```
 
-Only have one report? Run `python noxforge.py summary forward.json`. Both report commands work offline. The benchmark requests thread counts, and the engine may ignore them. No permanent settings change.
+Only have one report? Run `python noxforge.py summary forward.json`. Add `--ranges` to include the minimum and maximum recorded generation rates. Both report commands work offline. The benchmark requests thread counts, and the engine may ignore them. No permanent settings change.
 
 **[Join the first hardware experiment →](https://github.com/rafael12g/noxforge/issues/2)** A clear lead, a tie and a slowdown all help. Include your backend and GPU offload if known. Review the table before posting. Keep your raw files private.
 
