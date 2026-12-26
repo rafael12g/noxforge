@@ -10,10 +10,18 @@ from pathlib import Path
 import noxforge as nx
 import local_tools
 import portable
+import ssd
 import argparse
 
 ROOT = Path(__file__).resolve().parent
 LOCK = threading.Lock()
+ENGINE = ssd.Runtime()
+RECEIVED = 0
+
+
+def progress(n):
+    global RECEIVED
+    RECEIVED = n
 
 
 def decode_stream(lines, v1):
@@ -63,9 +71,27 @@ def stream_reply(port, model, messages):
 
 def dispatch(data):
     op = data["op"]
+    if op == "starter_progress":
+        return RECEIVED
+    if op in ("starter_preview", "starter_install"):
+        try:
+            if op == "starter_preview":
+                return ssd.preview()
+            return ssd.install(ROOT / "Models", data["plan"], progress)
+        except (OSError, http.client.HTTPException) as exc:
+            raise ValueError("Check SSD permissions, free space and Hugging Face connectivity. Retry to resume.") from exc
+    if op == "ssd_run":
+        try:
+            return ENGINE.start(ROOT / "Models", data["path"])
+        except OSError as exc:
+            raise ValueError("Cannot open model or launch llama-server. Check paths and permissions.") from exc
+    if op == "ssd_stop":
+        ENGINE.stop()
+        return True
     if op == "inventory":
         report = portable.inventory(ROOT / "Models")
         report["portable"] = local_tools.DATABASE == ROOT / "Workspace" / "chats.sqlite3"
+        report["launcher"] = str(ENGINE.binary) if ENGINE.binary else None
         return report
     if op == "doctor":
         return local_tools.doctor()
@@ -182,7 +208,14 @@ def server():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--portable", action="store_true", help="Place saved snapshots beside the app")
-    if parser.parse_args().portable:
+    parser.add_argument("--llama-server", type=Path, help="Trusted local llama-server executable")
+    args = parser.parse_args()
+    if args.llama_server:
+        binary = args.llama_server.resolve(strict=True)
+        if not binary.is_file() or binary.name.lower() not in ("llama-server", "llama-server.exe"):
+            parser.error("Choose a trusted llama-server or llama-server.exe")
+        ENGINE.binary = binary
+    if args.portable:
         portable.initialize(ROOT)
         local_tools.DATABASE = ROOT / "Workspace" / "chats.sqlite3"
         if local_tools.DATABASE.is_symlink():
@@ -195,3 +228,5 @@ if __name__ == "__main__":
             app.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            ENGINE.close()

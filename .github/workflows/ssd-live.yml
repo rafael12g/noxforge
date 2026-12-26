@@ -1,0 +1,29 @@
+name: SSD end-to-end
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/ssd-runtime']
+    paths: ['gui.py', 'ui.html', 'ssd.py', 'scripts/ssd_live.py', '.github/workflows/ssd-live.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned llama.cpp CPU release
+        run: |
+          set -eu
+          curl --retry 2 -fsSL https://github.com/ggml-org/llama.cpp/releases/download/b13710/llama-b13710-bin-ubuntu-x64.tar.gz -o runtime.tar.gz
+          echo "6ba5cdcfdaba4168a839c376a87619314eaa0fa2722d8e2653572556d8387c1c  runtime.tar.gz" | sha256sum -c -
+          mkdir runtime
+          tar -xzf runtime.tar.gz -C runtime
+      - run: python3 -m pip install playwright
+      - name: Download, verify, move, launch, ask and stop
+        run: |
+          bin=$(find runtime -name llama-server -type f -print -quit)
+          test -n "$bin"
+          LD_LIBRARY_PATH="$(dirname "$bin")" PYTHONPATH=. python3 scripts/ssd_live.py "$bin"
