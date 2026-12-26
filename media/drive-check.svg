@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="Arial,sans-serif" fill="#f3f5ff">
+<style>@keyframes scan{0%,12%{opacity:0;transform:translateY(-5px)}25%,100%{opacity:1;transform:none}}@media(prefers-reduced-motion:no-preference){.delta{animation:scan 5s ease both}}</style>
+<rect width="960" height="300" rx="22" fill="#10111e"/>
+<g font-size="21" font-weight="bold"><text x="34" y="46" fill="#88f5d2">NOXFORGE   /   DRIVE CHECK</text><text x="920" y="46" text-anchor="end">E: 39.2 GB   →   F: 39.2 GB</text></g>
+<g transform="translate(0 66)" font-family="monospace" font-size="24">
+<rect x="22" width="916" height="62" rx="10" fill="#1e2033"/>
+<text x="42" y="40">BGE.safetensors</text><text x="455" y="40" text-anchor="end">1.1 GB</text><text x="502" y="40" fill="#aaaec5">→</text><text x="666" y="40" text-anchor="end">—</text>
+<text class="delta" style="animation-delay:0s" x="897" y="40" text-anchor="end" fill="#ffacbd">− 1.1 GB</text></g>
+<g transform="translate(0 138)" font-family="monospace" font-size="24">
+<rect x="22" width="916" height="62" rx="10" fill="#1e2033"/>
+<text x="42" y="40">Gemma.gguf</text><text x="455" y="40" text-anchor="end">7.4 GB</text><text x="502" y="40" fill="#aaaec5">→</text><text x="666" y="40" text-anchor="end">6.6 GB</text>
+<text class="delta" style="animation-delay:0.45s" x="897" y="40" text-anchor="end" fill="#ffcb88">− 0.8 GB</text></g>
+<g transform="translate(0 210)" font-family="monospace" font-size="24">
+<rect x="22" width="916" height="62" rx="10" fill="#1e2033"/>
+<text x="42" y="40">Small.gguf</text><text x="455" y="40" text-anchor="end">—</text><text x="502" y="40" fill="#aaaec5">→</text><text x="666" y="40" text-anchor="end">1.9 GB</text>
+<text class="delta" style="animation-delay:0.9s" x="897" y="40" text-anchor="end" fill="#88f5d2">+ 1.9 GB</text></g>
+</svg>
