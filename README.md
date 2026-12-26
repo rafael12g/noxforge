@@ -4,6 +4,8 @@ Copied 300 GB of local AI models to another drive? Find missing files and size c
 
 **[Download ZIP with Drive check](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Development build · [SSD guide](PORTABLE.md) · [Français](README.fr.md) · [Roadmap](ROADMAP.md)
 
+**No-install demo** · Extract the ZIP, open [docs/index.html](docs/index.html) in your browser and choose **Compare drives**. Both fictional libraries total 39.2 GB. Can you spot all three differences?
+
 ![NoxForge model library displaying the built-in illustrative collection](media/library.png)
 
 ### Try it without a GPU or model

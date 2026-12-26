@@ -123,4 +123,20 @@ with sync_playwright() as pw:
  p.click('#new')
  p.click('#models button')
  p.wait_for_selector('#source:text("LOCAL RUN")')
+ demo=b.new_page(locale='en-US',viewport={'width':390,'height':830})
+ demo.set_default_timeout(5000)
+ requests=[]
+ demo.on('request',lambda request:requests.append(request.url))
+ demo.goto((source/'docs/index.html').as_uri())
+ assert demo.locator('.drives b').all_text_contents()==['39.2 GB','39.2 GB']
+ demo.click('#run')
+ assert demo.inner_text('#result')=='Differences · 3'
+ for label in ('Missing','Resized','Added'):
+  assert demo.get_by_text(label,exact=True).count()==1
+ demo.click('#lang')
+ assert demo.inner_text('#result')=='Différences · 3'
+ assert demo.evaluate('document.body.scrollWidth')<=390
+ demo.click('#run')
+ assert 'Différences' not in demo.inner_text('#result')
+ assert all(url.startswith('file:') for url in requests)
  print('OK')
