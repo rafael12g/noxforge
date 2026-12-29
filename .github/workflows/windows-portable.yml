@@ -27,27 +27,3 @@ jobs:
           path: NoxForge-Windows-x64.zip
           compression-level: 0
           if-no-files-found: error
-
-  preview:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-024-preview1]')
-    needs: package
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: NoxForge-Windows-x64
-      - name: Publish tested archive and checksum
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -eu
-          file=NoxForge-Windows-x64.zip
-          sha256sum "$file" > "$file.sha256"
-          gh release create v0.2.4-preview.1 "$file" "$file.sha256" --target "$GITHUB_SHA" --prerelease --title "NoxForge 0.2.4 preview 1 · Windows x64" --notes "Extract the ZIP to your SSD and open Start-SSD.cmd. Try the sample library or add your own GGUF files. Python is bundled. Models and inference engines are separate. AutoFit gives rough estimates. Experimental, AI-assisted build.
-
-          Extrayez le ZIP sur le SSD et lancez Start-SSD.cmd. Python inclus. Modèles et moteurs séparés. Les estimations AutoFit restent approximatives.
-
-          [Browser demo](https://rafael12g.github.io/noxforge/) · [Report a real-world result](https://github.com/rafael12g/noxforge/issues/27)"
