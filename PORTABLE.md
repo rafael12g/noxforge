@@ -96,3 +96,11 @@ Choisis la version dans Library. Laisse GPU layers vide pour garder les réglage
 AutoFit reserves the larger of 1 GiB and 20% of the largest adapter’s dedicated capacity. This is a scenario only. Layer sizes, cache placement, other programs and driver support affect actual usage.
 
 AutoFit réserve le plus grand de ces deux montants sur la carte qui a le plus de mémoire dédiée, 1 Gio ou 20 % de sa capacité. La taille des couches, le cache, les applications ouvertes et les pilotes influencent le résultat réel.
+
+## Two-PC check / Test sur deux PC
+
+Windows x64 preview 1 · Copy two_pc.py and Check-SSD.cmd next to Start-SSD.cmd. Use a trusted folder. On each PC start NoxForge, try the same local GGUF under Models, then close the app and run Check-SSD.cmd. With Python 3.10+ use `python3 two_pc.py`. Select the file and report whether chat replied. The first run saves a private digest and answer in Workspace/two-pc-private.json. Move the entire folder to PC B. Only share the final line. Rename the private file to start a new pair.
+
+Windows x64 préversion 1 · Place two_pc.py et Check-SSD.cmd à côté de Start-SSD.cmd sur un SSD de confiance. Sur chaque PC, lance NoxForge, teste le même GGUF du dossier Models en local puis ferme l’application. Lance Check-SSD.cmd, choisis le numéro du fichier et attends la lecture complète. Réponds o (oui), n (non) ou s (non testé). Après le premier passage, éjecte proprement le SSD et branche-le sur le deuxième PC. Garde tout le dossier ensemble. Pour recommencer, renomme Workspace/two-pc-private.json. Partage uniquement la dernière ligne, jamais la liste de fichiers.
+
+One full read per run. A match checks selected bytes only. Chat results and the use of distinct computers are self-reported. No model is run by this script. / Une lecture complète par passage. Seul le contenu du fichier sélectionné est comparé. Le chat et le changement de PC sont déclaratifs. Le script ne lance aucun modèle.

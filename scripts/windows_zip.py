@@ -11,7 +11,7 @@ URL = f"https://www.python.org/ftp/python/{VERSION}/python-{VERSION}-embed-amd64
 # https://www.python.org/downloads/release/python-31411/
 SHA256 = "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964"
 FILES = (
-    "LICENSE", "MODELS.md", "PORTABLE.md", "gui.py", "local_tools.py",
+    "two_pc.py", "Check-SSD.cmd", "LICENSE", "MODELS.md", "PORTABLE.md", "gui.py", "local_tools.py",
     "portable.py", "engines.py", "gpu_memory.py", "ssd.py", "noxforge.py", "ui.html",
     "examples/forward.json", "examples/reverse.json", "docs/index.html",
 )

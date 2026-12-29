@@ -66,11 +66,19 @@ def check(folder, expected):
         proc.wait(timeout=10)
 
 
+def verify_pair(folder, expected):
+    result = subprocess.run([os.environ["COMSPEC"], "/d", "/c", "Check-SSD.cmd"],
+                            cwd=folder, input=b"1\ns\nx\n", capture_output=True, timeout=30)
+    assert expected in result.stdout, (result.stdout, result.stderr)
+
+
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp) / "SSD test"
     with zipfile.ZipFile("NoxForge-Windows-x64.zip") as archive:
         archive.extractall(root)
     check(root, [])
     (root / "Models" / "example.gguf").write_bytes(b"fixture")
+    verify_pair(root, b"Reference saved")
     moved = root.rename(root.with_name("Moved SSD"))
     check(moved, ["example.gguf"])
+    verify_pair(moved, b"A: untested | B: untested")
