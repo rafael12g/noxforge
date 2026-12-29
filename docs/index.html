@@ -73,7 +73,8 @@ footer{padding-top:24px}footer p{max-width:570px;font-size:14px}
 </section>
 <footer><p id="note"></p>
 <div class="actions"><a id="feedback" href="https://github.com/rafael12g/noxforge/issues/11"></a>
-<a class="primary" id="download" href="https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip"></a></div></footer>
+<a class="primary" id="winZip" href="https://github.com/rafael12g/noxforge/releases/download/v0.2.4-preview.1/NoxForge-Windows-x64.zip">Windows x64 ↓</a>
+<a id="download" href="https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip"></a></div></footer>
 </main>
 <script>
 const el=id=>document.getElementById(id);
@@ -155,6 +156,7 @@ function render(){
  el('note').textContent=tr('Fictional files. This demo never reads your drive. Matching sizes cannot verify contents. To check your own SSD, use the Python 3.10+ app.','Fichiers fictifs. La démo ne lit jamais ton disque. Une taille identique ne garantit pas un contenu identique. Pour ton SSD, utilise l’application avec Python 3.10+.');
  el('repo').textContent=checked?tr('★ Star on GitHub','★ Soutenir sur GitHub'):'GitHub ↗';
  el('feedback').textContent=tr('Share a test','Partager un test');
+ el('winZip').textContent=tr('Windows x64 preview ↓','Windows x64 · préversion ↓');
  el('download').textContent=tr('Source ZIP ↓','ZIP des sources ↓');
 }
 function sizeTotal(drive){
