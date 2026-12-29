@@ -43,6 +43,7 @@
 <button id="halt" hidden>Stop SSD server</button></div></div>
 <div class="row"><strong>AutoFit · RAM &amp; hybrid</strong><button id="fitPick" hidden>Select largest in RAM budget</button></div>
 <p class="sub" id="fitSummary" style="overflow-wrap:anywhere"></p>
+<p class="sub">GGUF order · RAM first, then hybrid trials (largest files first), then smallest RAM shortfall, then unrated. Size does not predict quality or speed.</p>
 <details class="sub"><summary>How the estimate works</summary>
 At 2,048 tokens we allow the file size plus the larger of 2 GiB and 20% of file size for cache and runtime overhead. For a hybrid trial we reserve the larger of 1 GiB and 20% of one GPU's dedicated capacity. The remaining VRAM is a hypothetical weight budget, not measured free space. Shared memory is excluded. It cannot verify model type, quality, actual cache size or GPU offload. Only launch trusted chat models.</details>
 <button id="hybridPick" hidden>Select largest hybrid candidate</button>
@@ -551,8 +552,15 @@ $('hubBrowse').onclick=()=>hubTask(async status=>{
 $('hubFile').onchange=estimateHub;
 $('hubQuant').oninput=$('hubMax').oninput=filterHub;
 $('hubGet').onclick=()=>hubTask(status=>modelDownload(selectedPlan(),status));
+function rankGGUF(choices,budget){
+ // Prefer a RAM-only fit, then a feasible offload, then the smallest shortfall.
+ const tier=f=>f.margin===null?3:f.margin>=0?0:-f.margin<=Math.min(budget,f.size)?1:2;
+ return [...choices].sort((a,b)=>tier(a)-tier(b)||
+  (tier(a)===3?0:tier(a)===2?b.margin-a.margin:b.size-a.size));
+}
 function setupAutoFit(files,available,gpus,launcher){
- const {choices,known,fits}=autoFit(files,available);
+ const {choices:inventory,known,fits}=autoFit(files,available);
+ let choices=inventory;
  const select=$('weights'),pick=$('fitPick'),best=fits[0];
  const gib=n=>(n/2**30).toFixed(2)+' GiB';
  const {largest,budget}=gpuBudget(gpus);
@@ -567,14 +575,17 @@ function setupAutoFit(files,available,gpus,launcher){
     ' (estimate). Requires compatible GPU support. Check free VRAM and server logs.';
  }
  trial.onclick=()=>{if(trials.length){select.value=trials[0].path;explain();select.focus()}};
- layers.oninput=()=>{
+ function refreshOrder(){
+  const previous=select.value;
   updateTrial();
-  choices.forEach((f,i)=>{select.options[i].textContent=label(f)+' · '+f.path});
+  choices=rankGGUF(inventory,layers.value===''||layers.valueAsNumber>0?budget:0);
+  select.replaceChildren(...choices.map(f=>new Option(label(f)+' · '+f.path,f.path)));
+  if(choices.some(f=>f.path===previous))select.value=previous;
   explain();
- };
- updateTrial();
+ }
+ layers.oninput=refreshOrder;
  const label=f=>f.margin===null?'Unrated':f.margin>=0?'Within budget':hybrid(f)&&(layers.value===''||layers.valueAsNumber>0)?'Hybrid trial':'Over estimated budget';
- select.replaceChildren(...choices.map(f=>new Option(label(f)+' · '+f.path,f.path)));
+ refreshOrder();
  pick.hidden=!best;
  $('fitSummary').textContent=!choices.length?'Add a standalone GGUF to compare memory needs.':
   !known?'Available RAM unknown. Rescan on a supported host or choose manually.':

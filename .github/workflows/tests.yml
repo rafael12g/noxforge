@@ -17,3 +17,6 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest -v
+      - name: Check AutoFit ordering and selection
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13'
+        run: node scripts/test_rank.cjs
