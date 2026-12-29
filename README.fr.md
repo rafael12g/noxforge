@@ -4,7 +4,7 @@
 
 **Un GGUF de 18 Gio avec 8 Gio de VRAM ?** [Teste ton budget RAM et GPU](https://rafael12g.github.io/noxforge/?lang=fr#fit=18,16,8), ajuste les trois valeurs et partage ton estimation. Sans installation ni compte.
 
-**[Essayer en ligne sans installation](https://rafael12g.github.io/noxforge/?lang=fr)** · **[Télécharger les sources](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Version de développement · [Guide SSD](PORTABLE.md#français) · [English](README.md) · [Feuille de route](ROADMAP.md#français)
+**[Télécharger Windows x64 · préversion](https://github.com/rafael12g/noxforge/releases/download/v0.2.4-preview.1/NoxForge-Windows-x64.zip)** · **[Essayer en ligne sans installation](https://rafael12g.github.io/noxforge/?lang=fr)** · **[Télécharger les sources](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Version de développement · [Guide SSD](PORTABLE.md#français) · [English](README.md) · [Feuille de route](ROADMAP.md#français)
 
 **[Contribuer sans GPU](https://github.com/rafael12g/noxforge/issues/19)** · [Vérifier une copie avec SHA-256](https://github.com/rafael12g/noxforge/issues/20) · [★ Soutenir NoxForge sur GitHub](https://github.com/rafael12g/noxforge)
 
@@ -16,7 +16,7 @@ Inventorie huit formats dont GGUF, Safetensors et ONNX sur ton SSD externe. Comp
 
 ### Essayer sans GPU ni modèle
 
-1. **[Version portable Windows x64 en test](https://github.com/rafael12g/noxforge/actions/workflows/windows-portable.yml?query=branch%3Amain)** · Connecte-toi à GitHub, ouvre la dernière exécution réussie de main et télécharge **NoxForge-Windows-x64** dans Artifacts. Décompresse les deux ZIP successifs sur ton SSD. Python est inclus. Le ZIP des sources nécessite Python 3.10+. Prévois un navigateur dans les deux cas.
+1. **[Télécharger Windows x64 · préversion](https://github.com/rafael12g/noxforge/releases/download/v0.2.4-preview.1/NoxForge-Windows-x64.zip)** · Extrais le ZIP sur ton SSD. Python est inclus. Les modèles et moteurs sont séparés. [Empreinte SHA-256](https://github.com/rafael12g/noxforge/releases/download/v0.2.4-preview.1/NoxForge-Windows-x64.zip.sha256). Pour les sources, prévois Python 3.10+.
 2. Sous Windows, ouvre **Start-SSD.cmd**. Sous Linux ou macOS, lance `python3 gui.py --portable`.
 3. Clique sur **Try demo → Simulate drive move**. Repère le fichier absent, celui qui a changé de taille et le nouveau fichier. Les six modèles de départ sont fictifs.
 
