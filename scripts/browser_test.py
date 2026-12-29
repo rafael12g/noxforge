@@ -98,6 +98,10 @@ with sync_playwright() as pw:
  }""")
  assert p.locator('#weights option').count()==5
  assert '2 within budget' in p.inner_text('#fitSummary')
+ assert p.input_value('#weights')=='exact.gguf'
+ assert p.locator('#weights option').evaluate_all("opts=>opts.map(o=>o.value)")==[
+     'exact.gguf','small.gguf','big.gguf','mmproj-test.gguf','zero.gguf']
+ p.select_option('#weights','big.gguf')
  assert '1.00 GiB short' in p.inner_text('#fitDetail')
  p.click('#fitPick')
  assert p.input_value('#weights')=='exact.gguf'
@@ -119,6 +123,8 @@ with sync_playwright() as pw:
  p.evaluate("""() => {const e=document.getElementById('gpuLayers');
     e.value='0';e.dispatchEvent(new Event('input'))}""")
  assert p.is_hidden('#hybridPick')
+ assert p.input_value('#weights')=='32B.gguf'
+ assert 'Over estimated budget' in p.inner_text('#fitDetail')
  p.evaluate("""() => showDrive({files:[],ram:{available:1},gpus:[],launcher:'cpu',
     runtimes:['cpu','vulkan'],free:1,total:1,skipped:0},false)""")
  assert p.locator('#runtimeChoice option').count()==2
