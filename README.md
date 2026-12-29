@@ -4,7 +4,7 @@
 
 **An 18 GiB GGUF on an 8 GiB GPU?** [Try the RAM and VRAM calculator](https://rafael12g.github.io/noxforge/?lang=en#fit=18,16,8), adjust the three numbers and share your estimate. No installation or sign-in.
 
-**[Try Drive Check in your browser](https://rafael12g.github.io/noxforge/?lang=en)** · **[Download source ZIP](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Development build · [SSD guide](PORTABLE.md) · [Français](README.fr.md) · [Roadmap](ROADMAP.md)
+**[Windows x64 preview ZIP](https://github.com/rafael12g/noxforge/releases/download/v0.2.4-preview.1/NoxForge-Windows-x64.zip)** · **[Try Drive Check in your browser](https://rafael12g.github.io/noxforge/?lang=en)** · **[Download source ZIP](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Development build · [SSD guide](PORTABLE.md) · [Français](README.fr.md) · [Roadmap](ROADMAP.md)
 
 **[Contribute without a GPU](https://github.com/rafael12g/noxforge/issues/19)** · [Verify a copy with SHA-256](https://github.com/rafael12g/noxforge/issues/20) · [★ Star NoxForge on GitHub](https://github.com/rafael12g/noxforge)
 
@@ -16,7 +16,7 @@ Index eight formats including GGUF, Safetensors and ONNX on an external SSD. Com
 
 ### Try it without a GPU or model
 
-1. **[Windows x64 portable preview](https://github.com/rafael12g/noxforge/actions/workflows/windows-portable.yml?query=branch%3Amain)** · Sign in to GitHub, open the latest successful main run and download **NoxForge-Windows-x64** under Artifacts. Extract both ZIP layers onto a trusted SSD. Python is bundled. The source ZIP requires Python 3.10+. Both need a browser.
+1. **[Windows x64 preview ZIP](https://github.com/rafael12g/noxforge/releases/download/v0.2.4-preview.1/NoxForge-Windows-x64.zip)** · Extract once onto your SSD. Python is bundled. Models and engines are separate. [SHA-256 checksum](https://github.com/rafael12g/noxforge/releases/download/v0.2.4-preview.1/NoxForge-Windows-x64.zip.sha256). The source ZIP requires Python 3.10+.
 2. Open **Start-SSD.cmd** on Windows or run `python3 gui.py --portable` on macOS and Linux.
 3. Select **Try demo → Simulate drive move**. Spot one missing file, one size change and one addition in a fictional six-file library.
 
