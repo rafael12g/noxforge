@@ -14,7 +14,7 @@ Only use loopback ports owned by a trusted server. The v1 adapter filters cloud-
 
 The GUI binds to a random IPv4 loopback port and checks the session token, Origin and Host for API calls. Keep the printed URL private. Do not expose the port through a proxy. Use only a trusted browser and local server. Close the terminal server with Ctrl+C after use. Exported JSON contains system and model details. Review it before sharing.
 
-Chat exports include attachments and messages in plain text. Delete removes a conversation from the active tab only. It cannot remove downloads or server logs. Stop cancels the browser request. Backend computation can continue until the server detects disconnection.
+Chat exports include attached text and messages in plain text. Image bytes are sent to the selected engine for one turn and excluded from snapshots and exports. Replies can contain sensitive details. Delete removes a conversation from the active tab only. It cannot remove downloads or server logs. Stop cancels the browser request. Backend computation can continue until the server detects disconnection.
 
 ## Saved snapshots
 
@@ -55,3 +55,5 @@ folder during operations. Avoid shared writable folders and untrusted removable 
 
 
 Downloaded model hashes are remembered only for this process and selected path. Before launch NoxForge rereads the full GGUF when a session hash or a user-supplied SHA-256 is available. Other local files have no automatic integrity guarantee. A matching digest does not establish publisher trust or model safety.
+
+Travel Pack plans contain relative paths and sizes in plaintext. Keep them private. Only use plans and separate directories you control. The copier rechecks its source inventory, refuses linked entries and verifies new copies against the source. It cannot authenticate the publisher or protect against concurrent changes by another process.

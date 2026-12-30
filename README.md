@@ -22,7 +22,9 @@ Index eight formats including GGUF, Safetensors and ONNX on an external SSD. Com
 2. Open **Start-SSD.cmd** on Windows or run `python3 gui.py --portable` on macOS and Linux.
 3. Select **Try demo → Simulate drive move**. Spot one missing file, one size change and one addition in a fictional six-file library.
 
-**Library** shows files. **Models** lists IDs served by an already running local engine. Use **Launch & chat** for a trusted standalone GGUF. **Save locally** offers an encrypted snapshot by default or a faster plaintext copy in Workspace in portable mode. Encryption slows saving and unlocking only. Keep the passphrase safe. JSON exports and previous plaintext copies remain readable. Standard launch keeps the original home-folder location.
+**Current source build** · [Atlas and vision](MODELS.md) · [Verified SSD transfer](PORTABLE.md#travel-pack). The tagged Windows ZIP predates these features.
+
+**Library** indexes files. **Models** lists models served by a running engine. Launch a trusted GGUF or a complete split set with an optional projector. Portable saves default to encryption in Workspace. Keep your passphrase safe. JSON exports and previous plaintext copies remain readable.
 
 ### Run a model from the drive
 
@@ -159,9 +161,9 @@ These are four connection profiles across two API formats. CI exercises simulate
 
 | Horizon | What you will be able to do |
 |---|---|
-| **Now** | Portable inventory, chat, search the [30-category atlas](MODELS.md), measure Ollama and compare two sweeps |
-| **Next** | Expand the verified catalog and detect compatible local engines |
-| **Then** | Compare CPU/GPU configurations, choose a profile in a desktop chat and inspect PDFs and screenshots |
+| **Now** | SSD inventory, verified copy, Atlas, chat and vision |
+| **Next** | Validate physical transfers across Windows and Linux |
+| **Then** | Compare CPU/GPU configurations, choose a profile in a desktop chat and inspect PDFs |
 | **Long term** | Search offline references on the SSD, exchange opt-in hardware profiles and route tasks to specialist tools |
 
 [Milestones and acceptance tests](ROADMAP.md) · [Design decisions](DESIGN.md) · [Change log](CHANGELOG.md)

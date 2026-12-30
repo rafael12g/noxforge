@@ -15,7 +15,7 @@
 | Start-SSD.cmd or --portable | Models beside gui.py | Workspace/chats.sqlite3 beside gui.py |
 | Start.cmd or plain gui.py | Same folder | ~/.noxforge/chats.sqlite3 |
 
-No automatic migration between databases. Save locally writes unencrypted messages and attached text only after confirmation. The browser may still store downloads and history on the host. A server may keep logs. The data folder is portable even though engines, drivers are host prerequisites for inference.
+No automatic migration between databases. On main, Save locally defaults to passphrase encryption. Plaintext is optional. Old plaintext copies and JSON exports stay readable. The browser may still store downloads and history on the host. A server may keep logs. The data folder is portable even though engines, drivers are host prerequisites for inference.
 
 ## Move or upgrade
 
@@ -31,7 +31,7 @@ To inspect another folder without moving it, use `python noxforge.py inventory "
 
 La préversion Windows x64 inclut Python. Pour les sources, installe Python 3.10+ sur le PC. Extrais l’archive sur un SSD de confiance. Lance **Start-SSD.cmd** ou `python3 gui.py --portable`. Place les poids dans **Models** à côté de gui.py, par exemple dans Models/Chat ou Models/Code. Clique sur **Rescan**. Le bouton **Try demo** permet de tester les filtres sans télécharger d’IA.
 
-**Save locally** conserve les conversations choisies en clair dans Workspace/chats.sqlite3. Le lancement classique garde ses propres sauvegardes sur le PC. Aucune copie automatique entre les deux. Arrête le serveur et les moteurs avant d’éjecter le SSD. Après reconnexion, relance en mode portable. Pour une mise à jour, sauvegarde Models et Workspace puis déplace ces dossiers dans la nouvelle installation arrêtée.
+Sur main, **Save locally** propose par défaut une copie chiffrée dans Workspace/chats.sqlite3. Les copies en clair existantes et exports JSON restent lisibles. Le lancement classique garde ses propres sauvegardes sur le PC. Aucune copie automatique entre les deux. Arrête le serveur et les moteurs avant d’éjecter le SSD. Après reconnexion, relance en mode portable. Pour une mise à jour, sauvegarde Models et Workspace puis déplace ces dossiers dans la nouvelle installation arrêtée.
 
 L’inventaire indique les fichiers présents. Il ne vérifie ni la compatibilité ni la sécurité des poids. Pour discuter, charge ton modèle dans un moteur local compatible, puis sélectionne-le dans **Models**. Pour démarrer un GGUF avec llama.cpp, suis le [guide Windows](README.fr.md#lancer-un-modèle-depuis-le-ssd).
 
@@ -47,7 +47,7 @@ On Linux or macOS use `python3 gui.py --portable --llama-server "/path/to/llama-
 
 - **Get Qwen2.5 0.5B** requests public [publisher metadata](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) from Hugging Face. Confirm the revision, Apache-2.0 license, exact byte count and target before transferring. The single starter is [Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/main/qwen2.5-0.5b-instruct-q4_k_m.gguf). No token, account, model upload or network request at app startup is needed for this feature.
 - Retry the same button to resume from Models/Chat on a trusted writable drive. A server ignoring Range restarts the partial transfer. A verified SHA-256 is required before publication. Leave other programs and other NoxForge instances out of that directory during the transfer. If verification fails, move the .part file out of Models manually before retrying. Do not load it.
-- **Launch & chat** runs a single trusted standalone GGUF on 127.0.0.1 port 8080 with 2048 tokens of context. It checks a fresh server alias before opening chat. The GGUF header check alone cannot certify user-supplied weights. Hardware offload uses runtime defaults unless you set GPU layers. Multi-file models and external projectors are unsupported. No remote or shared-host use. Other local processes may access this server.
+- **Launch & chat** runs a trusted GGUF or a complete numbered GGUF set on 127.0.0.1 port 8080 with 2048 tokens of context. It checks a fresh server alias before opening chat. The GGUF header check alone cannot certify user-supplied weights. Hardware offload uses runtime defaults unless you set GPU layers. Choose a compatible mmproj under Vision after selecting the main model. See [Atlas](MODELS.md) for split files and image privacy. No remote or shared-host use. Other local processes may access this server.
 - **Library → Stop SSD server** stops only the child started by this session. Closing the tab leaves the server running. Use Ctrl+C in the terminal before ejecting the SSD. A saved chat references an ephemeral server alias, so start a fresh chat after restarting the runtime.
 - The [Linux CPU browser test](https://github.com/rafael12g/noxforge/actions/runs/51801755194) interrupts the download, renames the application folder, resumes with HTTP 206 and verifies chat and shutdown. It uses a temporary folder, without physical USB media.
 
@@ -104,3 +104,34 @@ Windows x64 preview 1 · Copy two_pc.py and Check-SSD.cmd next to Start-SSD.cmd.
 Windows x64 préversion 1 · Place two_pc.py et Check-SSD.cmd à côté de Start-SSD.cmd sur un SSD de confiance. Sur chaque PC, lance NoxForge, teste le même GGUF du dossier Models en local puis ferme l’application. Lance Check-SSD.cmd, choisis le numéro du fichier et attends la lecture complète. Réponds o (oui), n (non) ou s (non testé). Après le premier passage, éjecte proprement le SSD et branche-le sur le deuxième PC. Garde tout le dossier ensemble. Pour recommencer, renomme Workspace/two-pc-private.json. Partage uniquement la dernière ligne, jamais la liste de fichiers.
 
 One full read per run. A match checks selected bytes only. Chat results and the use of distinct computers are self-reported. No model is run by this script. / Une lecture complète par passage. Seul le contenu du fichier sélectionné est comparé. Le chat et le changement de PC sont déclaratifs. Le script ne lance aucun modèle.
+
+## Travel Pack
+
+**Source build · Python 3.10+** · Start from the [main ZIP](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip). The earlier Windows release lacks this tool. Run from the extracted source directory, with your files under Models/. Use trusted, separate folders and stop other writers.
+
+1. In **Library**, rescan, tick local files and open **Travel Pack → Export plan** above the file table. Filters retain selections. Rescan clears them. Keep the plan private. It contains paths and sizes.
+2. Place the plan alongside travel_pack.py. Create the destination Models folder on the other drive. Replace the sample path below. The first command previews the operation and checks existing files without writing.
+3. Review the space and count before using **--apply**. Keep the originals and rescan the destination. Rerun to skip identical files. Existing conflicts stop the transfer. Each completed file stays in place if a later copy fails.
+
+**Français** · Extrais les sources de main avec Python 3.10 ou plus récent. Place tes modèles sous Models/ ou ajoute `--source "chemin/Models"` aux deux commandes. Ferme les moteurs et évite les écritures concurrentes.
+
+1. Dans **Library**, clique sur **Rescan**, coche les fichiers locaux puis **Travel Pack → Export plan** au-dessus du tableau. Garde le JSON privé et place-le à côté de travel_pack.py. Le simulateur du catalogue reste indépendant.
+2. Prépare le dossier Models du SSD cible. Adapte le chemin et lance la première ligne depuis les sources. Vérifie le volume annoncé avant la deuxième ligne.
+
+Windows PowerShell
+
+```powershell
+py -3 travel_pack.py travel-pack.json "E:\NoxForge\Models"
+py -3 travel_pack.py travel-pack.json "E:\NoxForge\Models" --apply
+```
+
+Linux
+
+```sh
+python3 travel_pack.py travel-pack.json "/media/user/SSD/NoxForge/Models"
+python3 travel_pack.py travel-pack.json "/media/user/SSD/NoxForge/Models" --apply
+```
+
+Each new file is read back and checked with SHA-256 before publication. Select every numbered part and any projector separately. Only indexed model files are copied. This excludes chats, engines, tokenizer JSON and other unindexed dependencies. The check compares bytes to the current source, not a publisher signature.
+
+Chaque copie est relue et comparée à la source par SHA-256. Aucun remplacement. En cas d’arrêt, les fichiers terminés restent sur le SSD. Relance la commande pour ignorer les copies identiques. Sélectionne toutes les parties numérotées et le projecteur éventuel. Les configurations JSON, moteurs, conversations et autres dépendances hors inventaire restent à part. Relance **Rescan** sur la cible et teste le modèle avant toute suppression des originaux.

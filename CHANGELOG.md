@@ -2,7 +2,14 @@
 
 Changes on main are previews until a tag and release notes are published. [Roadmap](ROADMAP.md)
 
-## Unreleased · SSD chat
+## Unreleased · Portable library
+
+- Export local file selections and preview or copy to another drive with [Travel Pack](PORTABLE.md#travel-pack). Verify SHA-256 and preserve existing files.
+- Browse Atlas by family, inspect nested bundles, plan catalog sizes and group complete split GGUF sets.
+- Attach one image per turn with a compatible engine. Choose an optional llama.cpp projector. Image bytes stay out of saved chats and exports.
+- Choose encrypted or plaintext snapshots and share drive comparison counts without filenames.
+
+### SSD chat
 
 - Download a single reviewed Qwen starter with resume, SHA-256 verification and no silent overwrite.
 - Opt in to running a trusted llama-server from Library, chat and stop the managed child.
