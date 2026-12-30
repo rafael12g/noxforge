@@ -18,7 +18,7 @@ Chat exports include attachments and messages in plain text. Delete removes a co
 
 ## Saved snapshots
 
-The GUI writes only when you choose Save locally or delete a saved copy. The SQLite database at `~/.noxforge/chats.sqlite3` stores the title, timestamp, model, engine, messages and attached text **without encryption**. Anyone with access to that account or its backups may read them. Closing a tab does not erase snapshots. Deleting a snapshot does not purge open copies, downloads, engine logs or backups. Do not rely on deletion for forensic erasure.
+Save locally defaults to a password-protected copy. Plaintext is optional and faster. The browser encrypts the title, engine, model, turns and attached text using Web Crypto AES-256-GCM (128-bit tag, fresh 12-byte IV) and PBKDF2-HMAC-SHA256 (600,000 iterations, fresh 16-byte salt) for each v1 snapshot. The database at ~/.noxforge/chats.sqlite3 retains timestamps, IDs, approximate lengths and generic labels. Passwords are not sent to the API. Protect the running browser, application, clipboard and engine separately. There is no password recovery or automatic migration of older data. JSON exports remain plaintext. Closing a tab does not erase snapshots. Deleting a snapshot does not purge open copies, downloads, engine logs or backups. Do not rely on deletion for forensic erasure.
 
 ## SSD mode
 
@@ -50,5 +50,8 @@ It cannot authenticate the original selection, libraries, drivers or model files
 Snapshot checks cover the immediate directory, database, journal, WAL and SHM files.
 New database files request owner-only permissions on POSIX. Existing permissions
 are unchanged. Use OS access controls and an encrypted volume for private content.
-The database itself remains plaintext. File checks assume exclusive control of the
+Only protected snapshot payloads are encrypted. The database container remains readable. File checks assume exclusive control of the
 folder during operations. Avoid shared writable folders and untrusted removable media.
+
+
+Downloaded model hashes are remembered only for this process and selected path. Before launch NoxForge rereads the full GGUF when a session hash or a user-supplied SHA-256 is available. Other local files have no automatic integrity guarantee. A matching digest does not establish publisher trust or model safety.
