@@ -7,6 +7,7 @@ __pycache__/
 *.json
 .DS_Store
 !examples/forward.json
+!examples/llama-bench.json
 !examples/reverse.json
 /Models/
 /Workspace/

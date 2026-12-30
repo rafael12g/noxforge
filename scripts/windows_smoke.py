@@ -66,6 +66,12 @@ def check(folder, expected):
         proc.wait(timeout=10)
 
 
+def verify_import(folder):
+    result = subprocess.run([folder / "runtime" / "python.exe", "-B", "noxforge.py", "import-llama",
+                             "examples/llama-bench.json"], cwd=folder, capture_output=True, timeout=30)
+    assert result.returncode == 0 and b"### Token generation" in result.stdout, (result.stdout, result.stderr)
+
+
 def verify_pair(folder, expected):
     result = subprocess.run([os.environ["COMSPEC"], "/d", "/c", "Check-SSD.cmd"],
                             cwd=folder, input=b"1\ns\nx\n", capture_output=True, timeout=30)
@@ -77,6 +83,7 @@ with tempfile.TemporaryDirectory() as tmp:
     with zipfile.ZipFile("NoxForge-Windows-x64.zip") as archive:
         archive.extractall(root)
     check(root, [])
+    verify_import(root)
     (root / "Models" / "example.gguf").write_bytes(b"fixture")
     verify_pair(root, b"Reference saved")
     moved = root.rename(root.with_name("Moved SSD"))

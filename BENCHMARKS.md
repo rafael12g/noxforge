@@ -48,6 +48,25 @@ One warm-up per requested thread count is excluded. Each request starts a new co
 
 Only the native Ollama profile currently exposes the required counters here. A chat API returning text alone cannot supply equivalent measurements.
 
+## Import llama-bench results
+
+`llama-bench` from llama.cpp measures without a server and is not part of Protocol 1. Save its JSON, then print it as Markdown offline. The [synthetic example](examples/llama-bench.json) needs no model:
+
+```sh
+llama-bench -m model.gguf -t 4,8 -o json > llama-bench.json
+python noxforge.py import-llama llama-bench.json
+python noxforge.py import-llama examples/llama-bench.json
+```
+
+In the folder of the portable Windows ZIP, use its own Python: `runtime\python.exe noxforge.py import-llama examples\llama-bench.json`.
+
+The report has one table for prompt processing and one for token generation, with the median, minimum and maximum tokens per second worked out from `samples_ns`. Above them stand the model type and size, the backends and the llama.cpp build. The CPU, GPU and device names, the file name, the CPU mask, the tensor overrides and the time of the test are not printed.
+
+- The fields are those of build b13678 ([source](https://github.com/ggml-org/llama.cpp/blob/8fc66207115f6d567061819b19b01c632b1d4de9/tools/llama-bench/llama-bench.cpp#L1569)). A file of another build works if it has the same fields.
+- A combined `-pg` row has one rate for both phases, so it is skipped. A note on stderr says how many were.
+- Every row is checked first, skipped ones too. A missing, unknown or invalid field, or a speed that disagrees with `samples_ns`, stops the import with an error and no table. So does a file with only `-pg` rows.
+- Apart from the columns shown, all rows need the same settings, model, build and machine. For a sweep of another setting, such as `-fa 0,1`, save one file per value.
+
 ## What gets checked
 
 - Both inputs must have protocol 1, equal digest, runtime, prompt, options, OS family, architecture and logical CPU count.

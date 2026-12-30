@@ -129,6 +129,8 @@ python noxforge.py compare forward.json reverse.json
 
 Only have one report? Run `python noxforge.py summary forward.json`. Add `--ranges` to include the minimum and maximum recorded generation rates and to be warned about a median outside them. Both report commands work offline. The benchmark requests thread counts, and the engine may ignore them. No permanent settings change.
 
+Already use `llama-bench`? Save its output with `-o json`, then run `python noxforge.py import-llama llama-bench.json` for separate prompt processing and token generation tables. [Supported format and limits](BENCHMARKS.md#import-llama-bench-results)
+
 **[Join the first hardware experiment →](https://github.com/rafael12g/noxforge/issues/2)** A clear lead, a tie and a slowdown all help. Include your backend and GPU offload if known. Review the table before posting. Keep your raw files private.
 
 ## Chat with a local model

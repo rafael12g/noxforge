@@ -121,6 +121,8 @@ py noxforge.py compare aller.json retour.json
 
 Un seul fichier suffit pour obtenir un tableau avec `py noxforge.py summary aller.json`. Ajoute `--ranges` pour afficher les débits de génération minimal et maximal enregistrés, avec un avertissement si la médiane enregistrée est en dehors. Les fichiers existants sont protégés contre l’écrasement. Utilise de nouveaux noms pour répéter les tests. Le serveur peut ignorer le nombre de threads demandé. NoxForge ne modifie aucun réglage permanent.
 
+Tu utilises déjà `llama-bench` ? Enregistre sa sortie avec `-o json`, puis lance `py noxforge.py import-llama llama-bench.json` pour obtenir un tableau du traitement du prompt et un autre de la génération. [Format accepté et limites](BENCHMARKS.md#import-llama-bench-results)
+
 **Exemple fictif.** À l’aller, on mesure 13, 16 et 17 jetons/s avec 4 threads, contre 12, 13 et 14 avec 8 threads. La médiane est meilleure avec 4 threads (16 contre 13), mais le plus lent des trois essais (13) reste en dessous du meilleur essai à 8 threads (14). Les plages se chevauchent. Même si les 4 threads gagnent nettement au retour, `compare` affiche **Inconclusive**.
 
 Refais l’aller et le retour en inversant l’ordre des configurations. Garde le même modèle, la même version du moteur, la même consigne, les mêmes paramètres et le même nombre d’essais. Conserve le même mode d’alimentation et ferme les applications en arrière-plan.

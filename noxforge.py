@@ -224,7 +224,8 @@ def compare(first, second):
 
 def read_report(path):
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        # Bytes, because PowerShell 5.1 redirects output to a file as UTF-16.
+        return json.loads(path.read_bytes())
     except (OSError, ValueError, RecursionError) as exc:
         raise ValueError("Cannot read the benchmark JSON.") from exc
 
@@ -296,6 +297,8 @@ def main():
     pair = sub.add_parser("compare", help="Check forward and reverse Protocol 1 sweeps")
     pair.add_argument("forward", type=Path)
     pair.add_argument("reverse", type=Path)
+    bench_json = sub.add_parser("import-llama", help="Print llama-bench JSON as Markdown offline")
+    bench_json.add_argument("file", type=Path)
     sub.add_parser("demo", help="Try a synthetic comparison without a server")
     sub.add_parser("doctor", help="Inspect hardware and required files offline")
     inv = sub.add_parser("inventory", help="List local weight files without reading their content")
@@ -319,6 +322,9 @@ def main():
         return compare(read_report(args.forward), read_report(args.reverse))
     if args.cmd == "summary":
         return summary(args.report, ranges=args.ranges)
+    if args.cmd == "import-llama":
+        from llama_bench import report
+        return report(read_report(args.file))
     if args.cmd == "catalog":
         return catalog(args.query)
     if args.cmd in ("models", "chat"):

@@ -63,6 +63,7 @@ Future adapters under review include MLX, ONNX Runtime, OpenVINO, Transformers, 
 | `python noxforge.py demo` | Keep both example JSON files alongside the checkout in examples/. Vérifie que le dossier examples est présent. |
 | `python noxforge.py summary run.json` | Select a Protocol 1 file from bench. Utilise le fichier JSON original. |
 | `python noxforge.py compare forward.json reverse.json` | Match versions, settings and sample counts. Inverse exactement l’ordre des threads au second passage. |
+| `python noxforge.py import-llama llama-bench.json` | Use the output of `llama-bench -o json` with the fields of build b13678. Un fichier par exécution, sans mélanger les modèles. |
 | `python noxforge.py catalog vision` | Keep MODELS.md next to the script. Les résultats décrivent les modèles envisagés. |
 
 A comparison marked **inconclusive** is a valid result. Repeat with stable power and cooling, then report both outcomes. Un classement instable mérite aussi un retour.

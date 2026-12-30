@@ -26,7 +26,7 @@ The Python standard library is enough for the client. A running model server is 
 |---|---|---|---|
 | doctor | Local system information and bundled paths | None | None requested |
 | demo, catalog | Bundled files | None | None requested |
-| summary, compare | User-selected JSON | None | None requested |
+| summary, compare, import-llama | User-selected JSON | None | None requested |
 | models | Server selection | IPv4 loopback | None requested |
 | chat | Model ID, turns and optional text | IPv4 loopback | No client-side transcript |
 | bench | Fixed prompt and settings | IPv4 loopback | New report only with --out |
