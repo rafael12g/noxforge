@@ -19,6 +19,13 @@ def api(path, body=None):
     return request(PORT, "/api/" + path, body)
 
 
+def bounded_json(stream, limit=16 * 1024 * 1024):
+    data = stream.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("JSON exceeds the 16 MiB limit.")
+    return json.loads(data)
+
+
 def request(port, path, body=None):
     conn = http.client.HTTPConnection("127.0.0.1", port, timeout=300)
     try:
@@ -28,7 +35,7 @@ def request(port, path, body=None):
         response = conn.getresponse()
         if response.status != 200:
             raise ValueError(f"Local server HTTP {response.status} on {path}")
-        result = json.load(response)
+        result = bounded_json(response)
         if "error" in result:
             raise ValueError("Local server rejected the request")
         return result
@@ -225,7 +232,8 @@ def compare(first, second):
 def read_report(path):
     try:
         # Bytes, because PowerShell 5.1 redirects output to a file as UTF-16.
-        return json.loads(path.read_bytes())
+        with path.open("rb") as stream:
+            return bounded_json(stream)
     except (OSError, ValueError, RecursionError) as exc:
         raise ValueError("Cannot read the benchmark JSON.") from exc
 
