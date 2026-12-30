@@ -177,6 +177,31 @@ class Runtime:
         self.lock = threading.Lock()
         self.closed = False
         self.alternatives = []
+        self.approved = {}
+
+    @staticmethod
+    def fingerprint(binary):
+        regular(binary)
+        digest = hashlib.sha256()
+        with binary.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.digest()
+
+    def register(self, binary):
+        with self.lock:
+            if binary in self.approved:
+                self.verify(binary)
+                return
+            self.approved[binary] = self.fingerprint(binary)
+            if self.binary is None:
+                self.binary = binary
+            else:
+                self.alternatives.append(binary)
+
+    def verify(self, binary):
+        if binary not in self.approved or self.fingerprint(binary) != self.approved[binary]:
+            raise ValueError("Runtime changed. Verify its source before restarting NoxForge.")
 
     def close(self):
         with self.lock:
@@ -224,6 +249,7 @@ class Runtime:
                     probe.bind(("127.0.0.1", port))
                 except OSError:
                     raise ValueError("Port occupied. Existing server left untouched.") from None
+            self.verify(binary)
             self.alias = "ssd-" + secrets.token_hex(8)
             self.child = subprocess.Popen([str(binary), "-m", str(path), "--host",
                 "127.0.0.1", "--port", str(port), "--alias", self.alias, "-c", "2048", *extra],
