@@ -6,6 +6,12 @@
 @media(max-width:630px){.logo{margin:4px auto 10px}nav{width:100%;justify-content:center}nav button{font-size:12px;padding:8px}h1{font-size:28px}.cards{grid-template-columns:1fr 1fr}.metric:first-child{grid-column:span 2}.metric p{font-size:12px}.title{margin:20px 0 15px}.metric span{font-size:13px}#plot{min-width:540px}header{font-size:12px}.panel{padding:13px}}
 #specs .metric{overflow-wrap:anywhere;min-width:0}#specs b{display:block;margin-top:8px;color:var(--mint);line-height:1.45}#archiveList button{margin:8px 10px 0 0}#archiveList b{overflow-wrap:anywhere}
 #blank:not(:empty){padding:24px 0;line-height:1.6;color:var(--dim)}#filelist td:first-child{font-family:monospace;color:#d9d4fc}#keys{row-gap:10px}#drive .metric strong{font-size:clamp(18px,2.4vw,32px)}
+#protection{background:#171927;color:white;border:1px solid #525573;border-radius:20px;padding:24px;width:min(460px,94vw)}
+#protection::backdrop{background:#070812c9}
+#protection h2{margin:0 0 16px}
+#protection input,#protection select{display:block;width:100%;margin:7px 0 14px;padding:11px;background:#0d0e16;color:white;border:1px solid #545873;border-radius:9px;font:inherit}
+#protectHint{color:var(--mint);line-height:1.55}
+#protection .controls{justify-content:flex-end}
 </style>
 <aside><div class="logo"><svg viewBox="0 0 38 38" fill="none" stroke="#90f1dc" stroke-width="2"><ellipse cx="19" cy="19" rx="18" ry="9" transform="rotate(-45 19 19)"/><ellipse cx="19" cy="19" rx="18" ry="9" stroke="#b09bff" transform="rotate(45 19 19)"/><circle cx="19" cy="19" r="3" fill="#90f1dc"/></svg>NoxForge</div><small>WORKSPACE</small>
 <nav><button class="active" data-page="drive"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12L5 4H15L18 12V17H2ZM2 12H18M5 14.5H7"/></svg>Library</button><button data-page="lab"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 16V9M10 16V3M17 16V6"/></svg>Benchmarks</button><button data-page="chat"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3H17V14H9L4 18V14H3Z"/></svg>Chat</button><button data-page="library"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6L10 2L18 6L10 10ZM2 10L10 14L18 10M2 14L10 18L18 14"/></svg>Models</button><button data-page="saved"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 3H16V17L10 13L4 17Z"/></svg>Saved</button><button data-page="system"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3H18V14H2ZM10 14V17M6 17H14"/></svg>System</button></nav>
@@ -62,6 +68,9 @@ At 2,048 tokens we allow the file size plus the larger of 2 GiB and 20% of file 
 <p class="sub" id="engineHint"></p>
 <div class="controls"><select id="weights" aria-label="Standalone GGUF" style="max-width:100%;min-width:0;flex:1"></select>
 <button class="accent" id="launch">Launch &amp; chat</button></div>
+<details class="sub"><summary>Verify GGUF before launch · SHA-256</summary>
+<p>Downloads from this running session are automatically rechecked. For older files, paste a trusted SHA-256 below. Reading the entire file delays startup.</p>
+<input aria-label="Expected SHA-256" id="expectedHash" style="width:100%" maxlength="128" placeholder="Optional · 64 hexadecimal characters"></details>
 <p class="sub" id="fitDetail" role="status" style="overflow-wrap:anywhere"></p>
 <p id="transfer" role="status" style="overflow-wrap:anywhere"></p>
 </div>
@@ -99,6 +108,19 @@ At 2,048 tokens we allow the file size plus the larger of 2 GiB and 20% of file 
 <div class="panel"><div class="row" style="margin-bottom:18px"><select id="sessions" aria-label="Session chats" style="max-width:100%"></select><div class="controls"><button id="store">Save locally</button><button id="save">Export chat</button><button id="erase">Close chat</button></div></div><div id="turns"></div><textarea id="message" placeholder="Ask your local model…" aria-label="Message"></textarea>
 <div class="row"><input type="file" id="file" aria-label="Attach UTF-8 text"><button id="stop" hidden>■ Stop</button><button class="accent" id="send">Send ↑</button></div><p class="sub">Enter sends · Shift+Enter for a new line. Unsaved chats clear on refresh. UTF-8 text up to 16 KiB. Your local server receives the conversation and attached text on each turn.</p></div></section><section id="system" hidden><div class="title"><h1>This computer</h1><p>Local hardware and installation checks. No model server required.</p></div><div class="cards" id="specs"></div><div class="panel"><h2>Reading these results</h2><p class="sub">RAM is system capacity, not free memory or VRAM. A detected GPU may not be used by your engine. Unknown means the operating system did not return usable details.</p></div></section>
 <section id="saved" hidden><div class="title"><h1>Saved chats</h1><p>Manual snapshots on this device. Resuming opens a separate copy. Save again to keep new messages.</p></div><div class="panel" id="archiveList"></div></section></main>
+<dialog id="protection" aria-labelledby="protectTitle">
+<form id="protectForm">
+<h2 id="protectTitle"></h2>
+<label id="modeLabel">Storage · Stockage
+<select id="protectMode"><option value="sealed">Encrypted · Chiffré (AES-256-GCM)</option><option value="plain">Plain text · Sans chiffrement</option></select></label>
+<p id="protectHint" role="status"></p>
+<div id="keys">
+<label>Password · Mot de passe (12+)<input id="keyInput" type="password" maxlength="512" required></label>
+<label id="repeatLabel">Repeat · Confirmer<input id="repeatInput" type="password" autocomplete="new-password" maxlength="512" required></label>
+</div>
+<p class="sub">Local copy only · Cette copie uniquement. Les anciennes copies et exports JSON restent inchangés.</p>
+<div class="controls"><button type="button" id="cancelProtect">Cancel · Annuler</button><button class="accent" id="protectOK"></button></div>
+</form></dialog>
 <script>
 const $=id=>document.getElementById(id),token=location.hash.slice(1);
 let reports, mode=0, selected, historyTurns=[], run=false, busy=false;
@@ -192,6 +214,69 @@ function systemView(){
   }
  });
 }
+function protection(unlock=false){
+ const dialog=$('protection'),form=$('protectForm'),mode=$('protectMode');
+ form.reset();
+ $('modeLabel').hidden=unlock;
+ $('repeatLabel').hidden=unlock;
+ $('protectTitle').textContent=unlock?'Unlock saved chat · Déverrouiller':'Save a copy · Enregistrer';
+ $('protectOK').textContent=unlock?'Unlock · Ouvrir':'Save · Enregistrer';
+ $('keyInput').autocomplete=unlock?'current-password':'new-password';
+ function toggle(){
+  const plain=mode.value==='plain';
+  $('keys').hidden=plain;
+  $('keyInput').disabled=plain;
+  $('repeatInput').disabled=plain||unlock;
+  $('protectHint').textContent=plain?
+   'Faster · Plus rapide. Messages, titre et pièces jointes lisibles sans mot de passe. Anyone with the file can read this copy.':
+   'Slower save and unlock · Sauvegarde et ouverture plus lentes. Même vitesse de génération. No password recovery · Mot de passe perdu = copie inaccessible.';
+ }
+ mode.onchange=toggle;toggle();
+ return new Promise(resolve=>{
+  let answer=null;
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const key=$('keyInput').value;
+   if(mode.value!=='plain'&&!unlock&&(key.trim().length<12||key!==$('repeatInput').value)){
+    $('protectHint').textContent='Use 12+ characters and repeat exactly. · 12 caractères minimum et deux saisies identiques.';
+    return;
+   }
+   answer=mode.value==='plain'?'':key;
+   dialog.close();
+  };
+  $('cancelProtect').onclick=()=>dialog.close();
+  dialog.onclose=()=>{form.reset();resolve(answer)};
+  dialog.showModal();
+  (unlock?$('keyInput'):mode).focus();
+ });
+}
+
+function encode64(bytes){
+ let text='';
+ for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));
+ return btoa(text);
+}
+const decode64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function snapshotKey(password,salt){
+ if(!globalThis.crypto?.subtle)throw Error('Web Crypto unavailable. Use the original local URL.');
+ const secret=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},
+  secret,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function seal(chat,password){
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const key=await snapshotKey(password,salt);
+ const bytes=new TextEncoder().encode(JSON.stringify(chat));
+ const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes);
+ return {sealed:1,salt:encode64(salt),iv:encode64(iv),data:encode64(new Uint8Array(ciphertext))};
+}
+async function unseal(box,password){
+ const key=await snapshotKey(password,decode64(box.salt));
+ try{
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode64(box.iv)},key,decode64(box.data));
+  return JSON.parse(new TextDecoder().decode(bytes));
+ }catch{throw Error('Wrong password or damaged copy. · Mot de passe incorrect ou copie endommagée.')}
+}
 async function snapshots(){
  const rows=await api({op:'archives'});
  $('archiveList').replaceChildren();
@@ -202,7 +287,12 @@ async function snapshots(){
   const restore=document.createElement('button'),remove=document.createElement('button');
   restore.textContent='Resume copy';remove.textContent='Delete saved copy';
   restore.onclick=()=>task(async()=>{
-   const chat=await api({op:'restore',id});
+   let chat=await api({op:'restore',id});
+   if(chat.sealed===1){
+    const key=await protection(true);
+    if(!key)return;
+    chat=await unseal(chat,key);
+   }
    chats.push(chat);openChat(chat)
   });
   remove.onclick=()=>task(async()=>{
@@ -215,8 +305,13 @@ async function snapshots(){
 }
 $('store').onclick=()=>task(async()=>{
  if(!active?.turns.length)throw Error('Complete a turn before saving.');
- if(!confirm('Save attached text and messages in unencrypted SQLite in '+(portableMode?'Workspace/ beside NoxForge?':'your home folder?')))return;
- await api({op:'store',chat:active});
+ const chat=active;
+ const password=await protection();
+ if(password===null)return;
+ const payload=password?await seal(chat,password):chat;
+ if(new TextEncoder().encode(JSON.stringify({op:'store',chat:payload})).length>512000)
+  throw Error('Copy too large to save. No snapshot written.');
+ await api({op:'store',chat:payload});
  $('notice').textContent='Snapshot saved. Open Saved to resume or remove it.';
 });
 
@@ -269,7 +364,7 @@ $('erase').onclick=()=>{
  }
 };
 $('save').onclick=()=>{
- if(!active||!confirm('Export includes messages and attached text. Save locally?'))return;
+ if(!active||!confirm('Unencrypted JSON includes messages and attached text. Export en clair ?'))return;
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(active,null,2)],{type:'application/json'}));
  a.download='noxforge-chat.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
@@ -472,8 +567,10 @@ $('launch').onclick=()=>ssdTask(async status=>{
  const layers=field.value===''?null:field.valueAsNumber;
  const binary=$('runtimeChoice').value;
  if(!path||!binary||!confirm('Start '+binary+' · GPU layers: '+(layers??'default')+' on 127.0.0.1:8080 with 2048 tokens?\nModels/'+path))return;
- status.textContent='Loading weights…';
- const model=await api({op:'ssd_run',path,runtime,layers});
+ const expected=$('expectedHash').value.trim()||null;
+ if(expected&&!/^[a-f0-9]{64}$/i.test(expected))throw Error('Expected 64 hexadecimal characters.');
+ status.textContent='Checking and loading weights…';
+ const model=await api({op:'ssd_run',path,runtime,layers,expected});
  status.textContent='Running · '+path;
  selected={engine:'llama.cpp',model};reset();
 });

@@ -20,4 +20,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: dashboard
-          path: dashboard.png
+          path: |
+            dashboard.png
+            walkthrough/*.png

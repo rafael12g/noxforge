@@ -94,14 +94,14 @@ def dispatch(data):
                 return ssd.hub_search(data["query"])
             if op == "hub_files":
                 return ssd.hub_files(data["repo"], data["group"])
-            return ssd.hub_install(ROOT / "Models", data["plan"], progress)
+            return ENGINE.remember(ssd.hub_install(ROOT / "Models", data["plan"], progress))
         except (OSError, http.client.HTTPException) as exc:
             raise ValueError("Check Hugging Face connectivity, access and SSD space. Retry to resume.") from exc
     if op in ("starter_preview", "starter_install"):
         try:
             if op == "starter_preview":
                 return ssd.preview()
-            return ssd.install(ROOT / "Models", data["plan"], progress)
+            return ENGINE.remember(ssd.install(ROOT / "Models", data["plan"], progress))
         except (OSError, http.client.HTTPException) as exc:
             raise ValueError("Check SSD permissions, free space and Hugging Face connectivity. Retry to resume.") from exc
     if op == "runtime_install":
@@ -111,7 +111,7 @@ def dispatch(data):
     if op == "ssd_run":
         try:
             return ENGINE.start(ROOT / "Models", data["path"], runtime=data.get("runtime", 0),
-                                layers=data.get("layers"))
+                                layers=data.get("layers"), expected=data.get("expected"))
         except OSError as exc:
             raise ValueError("Cannot open model or launch llama-server. Check paths and permissions.") from exc
     if op == "ssd_stop":

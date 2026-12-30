@@ -32,6 +32,12 @@ for s in [srv,mock]:threading.Thread(target=s.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
  b=pw.chromium.launch(channel='chrome')
  p=b.new_page(viewport={'width':1380,'height':920})
+ shots=Path("walkthrough")
+ shots.mkdir(exist_ok=True)
+ def shot(name, anchor=None, tab=p):
+  if anchor:
+   tab.locator(anchor).evaluate("(e)=>e.scrollIntoView({block:'center'})")
+  tab.screenshot(path=shots/(name+".png"),animations="disabled")
  p.set_default_timeout(5000)
  p.on('pageerror',lambda e: print(e))
  p.goto('http://'+srv.host+'/#'+srv.token)
@@ -52,6 +58,7 @@ with sync_playwright() as pw:
  p.press('#hubQuery','Enter')
  p.click('#hubBrowse')
  p.wait_for_selector('#hubEstimate:has-text("AutoFit")')
+ shot('hub','#hub')
  p.fill('#hubMax','5')
  assert p.locator('#hubFile option').count()==1
  p.fill('#hubQuant','Q8')
@@ -67,6 +74,7 @@ with sync_playwright() as pw:
  p.evaluate("""() => runtimeMenu([{name:'Vulkan',tag:'fixture',cached:false,
               assets:[['runtime.zip','test-hash']]}])""")
  p.once('dialog',lambda dialog:dialog.dismiss())
+ shot('runtime','#getRuntime')
  p.click('#getRuntime')
  assert p.is_hidden('#runtimePanel') or p.locator('#runtimeChoice option').count()==0
  def fake_package(route):
@@ -118,6 +126,7 @@ with sync_playwright() as pw:
              {name:'other',dedicated:6*2**30}],true)""")
  p.click('#hybridPick')
  assert p.input_value('#weights')=='32B.gguf'
+ shot('hybrid','#fitDetail')
  assert '5.60 GiB' in p.inner_text('#fitDetail')
  assert '6.40 GiB' in p.inner_text('#hybridHint')
  p.evaluate("""() => {const e=document.getElementById('gpuLayers');
@@ -134,12 +143,15 @@ with sync_playwright() as pw:
  assert p.is_hidden('#ssdPanel')
  p.wait_for_selector('#filelist tr')
  p.screenshot(path='dashboard.png',full_page=True)
+ shot('drive','h1:visible')
  p.click('#compare')
+ shot('compare','#check')
  assert '1 missing · 1 resized · 1 added · 4 same' in p.inner_text('#check')
  p.set_viewport_size({'width':390,'height':830})
  assert p.evaluate('document.body.scrollWidth') <= 390
  p.set_viewport_size({'width':1380,'height':920})
  p.fill('#query','Coder')
+ shot('filter','#filelist')
  assert p.locator('#filelist tr').count()==1
  p.click('#scan')
  p.wait_for_selector('#scope:text("LOCAL")')
@@ -156,6 +168,7 @@ with sync_playwright() as pw:
  p.set_input_files('#baseline',baseline)
  p.wait_for_selector('#check:has-text("1 missing · 1 resized · 1 added · 1 same")')
  assert 'missing.gguf' in p.inner_text('#changes')
+ shot('changes','#changes')
  def check_json(data,expected):
   p.set_input_files('#baseline',dict(name='test.json',mimeType='application/json',buffer=data))
   p.wait_for_selector('#check:has-text("'+expected+'")')
@@ -174,13 +187,18 @@ with sync_playwright() as pw:
  p.click('button[data-page=lab]')
  p.click('#tabs button:nth-child(2)')
  assert p.locator('#plot circle').count()==10
+ shot('lab','#plot')
  p.click('#export')
  with p.expect_download() as dl:p.click('#downloads a:first-child')
  print(dl.value.suggested_filename)
  p.set_viewport_size({'width':390,'height':830})
  assert p.evaluate('document.body.scrollWidth') <= 390
  p.click('button[data-page=library]')
+ p.wait_for_selector('#models button')
+ p.set_viewport_size({"width":1380,"height":920})
+ shot('models','#models')
  p.click('#models button')
+ p.set_viewport_size({'width':1380,'height':920})
  p.fill('#message','test')
  p.set_input_files('#file','README.md')
  p.click('#send')
@@ -201,6 +219,9 @@ with sync_playwright() as pw:
  with p.expect_download() as chat:p.click("#save")
  assert chat.value.suggested_filename=="noxforge-chat.json"
  p.click("#store")
+ p.select_option('#protectMode','plain')
+ shot('plain')
+ p.click('#protectOK')
  p.wait_for_selector("#notice:has-text('Snapshot saved')")
  p.click("#erase")
  assert p.locator("#sessions option").count()==1
@@ -213,8 +234,47 @@ with sync_playwright() as pw:
  p.click('button[data-page=saved]')
  p.click('button:has-text("Delete saved copy")')
  p.wait_for_selector('#archiveList:has-text("No saved chats")')
+ # Exercise password protection with a synthetic conversation.
+ p.click('button[data-page=chat]')
+ p.evaluate("""() => {
+  const c={title:'Réseau de démonstration',engine:'llama.cpp',model:'Demo GGUF',
+   turns:[{role:'user',content:'Comment isoler mon réseau invité ?'},
+          {role:'assistant',content:'Crée un VLAN invité, associe-le à un SSID dédié et bloque ses accès au LAN. Autorise le DNS, le DHCP et la sortie Internet.'}]};
+  chats.push(c);openChat(c)
+ }""")
+ shot('chat','#turns')
+ p.click('#store')
+ assert p.input_value('#protectMode')=='sealed'
+ shot('locked')
+ secret='fixture-only-long-passphrase'
+ p.fill('#keyInput',secret)
+ p.fill('#repeatInput',secret)
+ p.click('#protectOK')
+ p.wait_for_selector("#notice:has-text('Snapshot saved')")
+ import sqlite3
+ with sqlite3.connect(gui.local_tools.DATABASE) as db:
+  title,raw=db.execute("select title,content from chats").fetchone()
+  assert "Encrypted" in title and 'VLAN' not in raw and secret not in raw
+  assert json.loads(raw)['sealed']==1
+ p.reload()
+ p.wait_for_selector('#location:has-text("Models/")')
+ p.click('button[data-page=saved]')
+ p.wait_for_selector('#archiveList article')
+ shot('saved')
+ p.click('#archiveList button:first-of-type')
+ p.fill('#keyInput','incorrect-password')
+ p.click('#protectOK')
+ p.wait_for_selector('#notice:has-text("Wrong password")')
+ shot('error')
+ p.click('#archiveList button:first-of-type')
+ p.fill('#keyInput',secret)
+ shot('unlock')
+ p.click('#protectOK')
+ p.wait_for_selector('#turns article:nth-child(2):has-text("VLAN")')
+ shot('restored','#turns')
  p.click('button[data-page=system]')
  p.wait_for_selector('#specs:has-text("Logical CPUs")')
+ shot('system','#specs')
  p.click('button[data-page=lab]')
  p.click('#new')
  p.click('#models button')
@@ -250,4 +310,7 @@ with sync_playwright() as pw:
  assert demo.inner_text('#result')=='Différences · 3'
  assert demo.evaluate('document.body.scrollWidth')<=360
  assert all(url.startswith('file:') for url in requests)
+ demo.set_viewport_size({'width':1380,'height':920})
+ shot('web','#compare',demo)
+ shot('webdrive','#drives',demo)
  print('OK')
