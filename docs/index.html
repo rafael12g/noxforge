@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Estimate GGUF memory needs with available RAM and GPU VRAM. Compare a portable AI library on two SSDs. No sign-in or uploads.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>NoxForge · GGUF RAM and VRAM calculator for local AI</title>
+<title>NoxForge · Compare GGUF sizes by RAM and VRAM</title>
 <link rel="canonical" href="https://rafael12g.github.io/noxforge/">
 <meta property="og:title" content="Will this GGUF fit on your computer?">
 <meta property="og:description" content="Try AutoFit for local AI on CPU or GPU, then explore NoxForge’s portable model library.">
@@ -45,6 +45,11 @@ footer{padding-top:24px}footer p{max-width:570px;font-size:14px}
 #fitOutput{display:block;font-weight:650;font-size:19px;color:#88f5d2;margin:16px 0 8px}
 #fit p{font-size:14px;margin:12px 0 18px}
 #fit .actions{justify-content:flex-start}
+#compare .line{padding:10px 0;border-top:1px solid #393b50;overflow-wrap:anywhere}
+#compare .line span{flex:1 1 190px;min-width:0}
+#compare button{font-size:14px}
+#compare .line b{flex:1 1 160px;min-width:0}
+#compare{margin:18px 0}
 </style>
 <main>
 <nav><strong><svg width="35" height="35" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" aria-hidden="true">
@@ -62,7 +67,11 @@ footer{padding-top:24px}footer p{max-width:570px;font-size:14px}
 <div class="actions"><button id="copyFit" class="primary"></button>
 <a id="fitFeedback" href="https://github.com/rafael12g/noxforge/issues/27" rel="noreferrer"></a>
 <a id="starFit" href="https://github.com/rafael12g/noxforge"></a>
-<a id="windows" href="https://github.com/rafael12g/noxforge/actions/workflows/windows-portable.yml?query=branch%3Amain">Windows x64 ↗</a></div>
+<a id="windows" href="https://github.com/rafael12g/noxforge/releases">Windows x64 ↗</a></div>
+<div id="compare"><div class="actions"><strong id="compareTitle"></strong><button id="pick"></button><button id="resetFiles" hidden></button></div>
+<input type="file" id="localFiles" multiple accept=".gguf" style="display:none">
+<p id="privacy"></p><div id="ranking"></div><p id="ignored" role="status"></p></div>
+
 </section>
 <header><div><small id="label"></small><h1 id="title"></h1><p id="subtitle"></p></div>
 <button class="primary" id="run"></button></header>
@@ -73,7 +82,8 @@ footer{padding-top:24px}footer p{max-width:570px;font-size:14px}
 </section>
 <footer><p id="note"></p>
 <div class="actions"><a id="feedback" href="https://github.com/rafael12g/noxforge/issues/11"></a>
-<a class="primary" id="download" href="https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip"></a></div></footer>
+<a class="primary" id="winZip" href="https://github.com/rafael12g/noxforge/releases/download/v0.2.4-preview.1/NoxForge-Windows-x64.zip">Windows x64 ↓</a>
+<a id="download" href="https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip"></a></div></footer>
 </main>
 <script>
 const el=id=>document.getElementById(id);
@@ -90,7 +100,49 @@ function size(n){return n===undefined?'—':n.toFixed(1).replace('.',fr?',':'.')
 const fields=['weight','ram','vram'].map(el);
 const preset=location.hash.match(/^#fit=([\d.]{1,14}),([\d.]{1,14}),([\d.]{1,14})$/);
 if(preset)fields.forEach((f,i)=>{const n=Number(preset[i+1]);if(n>=Number(f.min)&&n<=65536)f.value=n});
+function estimate(file,ram,vram){
+ const deficit=file+Math.max(2,file*.2)-ram;
+ const budget=Math.min(file,Math.max(0,vram-Math.max(1,vram*.2)));
+ return {deficit,budget,tier:deficit<=0?0:deficit<=budget?1:2};
+}
+let local=null;
+function candidates(list){
+ return Array.from(list).filter(f=>/\.gguf$/i.test(f.name)&&!/-\d+-of-\d+\.gguf$/i.test(f.name)&&
+  f.size>=.01*2**30&&f.size<=65536*2**30).map(f=>({name:f.name,size:f.size/2**30}));
+}
+function compareSizes(){
+ el('compareTitle').textContent=local?tr('Your files','Tes fichiers'):tr('Compare example sizes','Comparer des tailles fictives');
+ el('pick').textContent=tr('Choose GGUF files','Choisir des GGUF');
+ el('resetFiles').hidden=!local;
+ el('resetFiles').textContent=tr('Clear','Effacer');
+ el('privacy').textContent=tr('One model at a time. Standalone GGUF only. Only names and sizes are used locally. Links omit filenames.','Un modèle à la fois. GGUF autonomes uniquement. Seuls les noms et tailles sont utilisés en local. Les liens excluent les noms.');
+ const ram=el('ram'),gpu=el('vram'),target=el('ranking');
+ target.replaceChildren();
+ if(!ram.validity.valid||!gpu.validity.valid)return;
+ const items=local?local.items:[4,8,12,18,24].map(size=>({size}));
+ for(const {size,name} of items){
+  const {tier}=estimate(size,ram.valueAsNumber,gpu.valueAsNumber);
+  const line=document.createElement('div'),label=document.createElement('b'),status=document.createElement('span'),use=document.createElement('button');
+  line.className='line';
+  label.textContent=(name?name+' · ':'')+size.toLocaleString(fr?'fr':'en',{maximumFractionDigits:3})+tr(' GiB',' Gio');
+  status.textContent=tr(['RAM budget','Try GPU offload','Over budget'],['Budget RAM suffisant','Essai hybride','Hors budget'])[tier];
+  status.style.color=colors[[0,1,3][tier]];
+  use.textContent=tr('Estimate →','Estimer →');
+  use.onclick=()=>{el('weight').value=String(Math.ceil(size*1e6)/1e6);calc();el('weight').focus()};
+  line.append(label,status,use);target.append(line);
+ }
+}
+el('pick').onclick=()=>el('localFiles').click();
+el('localFiles').onchange=e=>{
+ const list=e.target.files;
+ if(!list.length)return;
+ local={items:candidates(list),total:list.length};
+ e.target.value='';calc();
+};
+el('resetFiles').onclick=()=>{local=null;calc()};
 function calc(){
+ compareSizes();
+ el('ignored').textContent=local&&local.total!==local.items.length?tr('Skipped (format, split or size) · ','Ignorés (format, fragments ou taille) · ')+(local.total-local.items.length):'';
  el('fitTitle').textContent=tr('Will this GGUF fit on my PC?','Ce GGUF peut-il tourner sur mon PC ?');
  el('fileLabel').textContent=tr('GGUF size · GiB','Taille du GGUF · Gio');
  el('ramLabel').textContent=tr('Available RAM · GiB','RAM disponible · Gio');
@@ -104,8 +156,7 @@ function calc(){
  const out=el('fitOutput');
  if(!valid){out.textContent=tr('Check all three numbers.','Vérifie les trois valeurs.');return}
  const [file,ram,vram]=fields.map(f=>f.valueAsNumber);
- const deficit=file+Math.max(2,file*.2)-ram;
- const budget=Math.min(file,Math.max(0,vram-Math.max(1,vram*.2)));
+ const {deficit,budget}=estimate(file,ram,vram);
  const fmt=n=>n.toFixed(2).replace('.',fr?',':'.')+tr(' GiB',' Gio');
  out.textContent=deficit<=0?tr('RAM budget · '+fmt(-deficit)+' left','Budget RAM · marge de '+fmt(-deficit)):
  deficit<=budget?tr('Hybrid trial · offload about '+fmt(deficit)+' or more','Essai hybride · transférer environ '+fmt(deficit)+' ou plus vers le GPU'):
@@ -155,6 +206,7 @@ function render(){
  el('note').textContent=tr('Fictional files. This demo never reads your drive. Matching sizes cannot verify contents. To check your own SSD, use the Python 3.10+ app.','Fichiers fictifs. La démo ne lit jamais ton disque. Une taille identique ne garantit pas un contenu identique. Pour ton SSD, utilise l’application avec Python 3.10+.');
  el('repo').textContent=checked?tr('★ Star on GitHub','★ Soutenir sur GitHub'):'GitHub ↗';
  el('feedback').textContent=tr('Share a test','Partager un test');
+ el('winZip').textContent=tr('Windows x64 preview ↓','Windows x64 · préversion ↓');
  el('download').textContent=tr('Source ZIP ↓','ZIP des sources ↓');
 }
 function sizeTotal(drive){
