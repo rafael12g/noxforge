@@ -38,7 +38,7 @@
 <strong style="color:var(--mint)">SSD · Local</strong>
 <p id="localAdvice"></p><button id="pickLocal" hidden>Select · Sélectionner</button>
 <p><strong style="color:var(--mint)">Offline catalog · Catalogue intégré</strong></p>
-<div class="controls"><input type="search" id="catalogQuery" placeholder="Gemma, Qwen, LFM…" aria-label="Filter offline catalog" style="min-width:0;flex:1">
+<div class="controls"><select id="guideFamily" aria-label="GGUF family"></select><input type="search" id="catalogQuery" placeholder="Gemma, Qwen, LFM…" aria-label="Filter offline catalog" style="min-width:0;flex:1">
 <label><input type="checkbox" id="browseAll"> All models · Tout le catalogue</label></div>
 <p class="sub" id="catalogCount"></p>
 <select id="offlineList" aria-label="Offline GGUF candidates" style="width:100%;min-width:0"></select>
@@ -56,7 +56,10 @@
 </div></section>
 <details class="panel" id="atlasPanel">
 <summary style="cursor:pointer;color:var(--mint);font-size:18px">Atlas · Vision, audio, image, vidéo, texte et grands modèles</summary>
-<p class="sub">Offline index · Dépôts publics et variantes. Vérifie la source et la licence. Seul le chat texte GGUF avec moteur compatible est intégré.</p>
+<p class="sub">Offline index · Dépôts publics et variantes. Vérifie la source et la licence. Certaines versions dépassent 250B. Seul le chat texte GGUF avec moteur compatible est intégré.</p>
+<div class="controls"><select id="atlasFamily" aria-label="Atlas family"></select>
+<label><input type="checkbox" id="publisherOnly"> Original publishers · Éditeurs des quatre familles</label>
+<button id="familyGuide" hidden>GGUF de la famille · AutoFit</button></div>
 <div class="controls"><select id="atlasTask" aria-label="Task"></select>
 <input type="search" id="atlasQuery" placeholder="Solar, FLUX, Whisper…" aria-label="Find repository" style="min-width:0;flex:1"></div>
 <p id="atlasCount"></p>
@@ -853,7 +856,39 @@ function showDrive(data,demo){
  $('query').value='';limit=100;filterFiles();
 }
 // Rounded decimal MB from the linked repository listings. Live Hub plans remain authoritative.
+const publishers={'deepseek-ai':'DeepSeek',mistralai:'Mistral','zai-org':'GLM',moonshotai:'Kimi'};
+function familyOf(id){
+ const [owner,name]=id.toLowerCase().split('/');
+ if(Object.hasOwn(publishers,owner))return publishers[owner];
+ if(/deepseek|janus-pro/.test(name))return 'DeepSeek';
+ if(/mistral|ministral|mixtral|devstral|codestral|pixtral|voxtral|leanstral/.test(name))return 'Mistral';
+ if(/glm[-_.0-9]/.test(name))return 'GLM';
+ if(/kimi[-_.]|moonlight-/.test(name))return 'Kimi';
+ return '';
+}
+for(const field of [$('atlasFamily'),$('guideFamily')]){
+ field.add(new Option('All families · Toutes les familles',''));
+ for(const name of Object.values(publishers))field.add(new Option(name,name));
+}
+$('guideFamily').onchange=updateGuide;
 const builtins=[
+ ["chat","unsloth/GLM-4.6V-Flash-GGUF",6170,"GLM-4.6V-Flash-Q4_K_M.gguf"],
+ ["chat","unsloth/GLM-4-9B-0414-GGUF",6170,"GLM-4-9B-0414-Q4_K_M.gguf"],
+ ["chat","bartowski/moonshotai_Kimi-Linear-48B-A3B-Instruct-GGUF",30100,"moonshotai_Kimi-Linear-48B-A3B-Instruct-Q4_K_M.gguf"],
+ ["chat","unsloth/Ministral-3-14B-Instruct-2512-GGUF",8240,"Ministral-3-14B-Instruct-2512-Q4_K_M.gguf"],
+ ["chat","bartowski/Mistral-7B-Instruct-v0.3-GGUF",4370,"Mistral-7B-Instruct-v0.3-Q4_K_M.gguf"],
+ ["chat","bartowski/Mistral-Nemo-Instruct-2407-GGUF",7480,"Mistral-Nemo-Instruct-2407-Q4_K_M.gguf"],
+ ["chat","bartowski/THUDM_GLM-4-32B-0414-GGUF",19700,"THUDM_GLM-4-32B-0414-Q4_K_M.gguf"],
+ ["code","unsloth/Devstral-Small-2507-GGUF",14300,"Devstral-Small-2507-Q4_K_M.gguf"],
+ ["code","bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF",10400,"DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf"],
+ ["code","bartowski/Codestral-22B-v0.1-GGUF",13300,"Codestral-22B-v0.1-Q4_K_M.gguf"],
+ ["reason","unsloth/DeepSeek-R1-Distill-Qwen-14B-GGUF",8990,"DeepSeek-R1-Distill-Qwen-14B-Q4_K_M.gguf"],
+ ["reason","unsloth/DeepSeek-R1-Distill-Qwen-32B-GGUF",19900,"DeepSeek-R1-Distill-Qwen-32B-Q4_K_M.gguf"],
+ ["reason","unsloth/DeepSeek-R1-Distill-Llama-8B-GGUF",4920,"DeepSeek-R1-Distill-Llama-8B-Q4_K_M.gguf"],
+ ["reason","unsloth/Ministral-3-3B-Reasoning-2512-GGUF",2150,"Ministral-3-3B-Reasoning-2512-Q4_K_M.gguf"],
+ ["reason","unsloth/GLM-4.1V-9B-Thinking-GGUF",6170,"GLM-4.1V-9B-Thinking-Q4_K_M.gguf"],
+ ["reason","unsloth/GLM-Z1-9B-0414-GGUF",6170,"GLM-Z1-9B-0414-Q4_K_M.gguf"],
+ ["reason","bartowski/DeepSeek-R1-Distill-Llama-70B-GGUF",42500,"DeepSeek-R1-Distill-Llama-70B-Q4_K_M.gguf"],
  ["chat","unsloth/Qwen3.8-27B-GGUF",16600,"Qwen3.8-27B-UD-Q4_K_M.gguf"],
  ["chat","unsloth/Qwen3.6-35B-A3B-GGUF",22100,"Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"],
  ["chat","unsloth/Qwen3.6-27B-GGUF",16800,"Qwen3.6-27B-Q4_K_M.gguf"],
@@ -937,7 +972,8 @@ function renderOffline(mode,budget){
  const list=$('offlineList'),before=list.value;
  const all=$('browseAll').checked,query=$('catalogQuery').value.trim().toLowerCase();
  const pool=all?autoFit(builtins,hubRam).choices:offlineOptions(mode,stock.files,stock.free,hubRam,budget);
- const options=pool.filter(f=>f.repo.toLowerCase().includes(query));
+ const family=$('guideFamily').value;
+ const options=pool.filter(f=>(!family||familyOf(f.repo)===family)&&f.repo.toLowerCase().includes(query));
  $('catalogCount').textContent=options.length+' / '+builtins.length+(all?' · All uses and sizes · Hors budget inclus':' · Estimated fits · Selon les ressources disponibles');
  list.replaceChildren(...options.map(f=>new Option(f.path+' · '+(f.size/1e9).toFixed(2)+' GB',f.repo)));
  list.disabled=$('offlineReview').disabled=!options.length;
@@ -1033,6 +1069,183 @@ $('prepareSearch').onclick=()=>{
  $('hubQuery').focus();
 };
 const atlas=[
+["image-text-to-text","deepseek-ai/DeepSeek-OCR-2"],
+["text-generation","deepseek-ai/DeepSeek-V3.1-Base"],
+["text-generation","deepseek-ai/DeepSeek-V3.1"],
+["text-generation","deepseek-ai/DeepSeek-V3.1-Terminus"],
+["text-generation","deepseek-ai/DeepSeek-V3-Base"],
+["text-generation","deepseek-ai/DeepSeek-V3"],
+["text-generation","deepseek-ai/DeepSeek-V3-0324"],
+["image-text-to-text","deepseek-ai/deepseek-vl2-tiny"],
+["image-text-to-text","deepseek-ai/deepseek-vl2-small"],
+["image-text-to-text","deepseek-ai/deepseek-vl2"],
+["text-generation","deepseek-ai/DeepSeek-Prover-V2-671B"],
+["text-generation","deepseek-ai/DeepSeek-Prover-V2-7B"],
+["text-generation","deepseek-ai/DeepSeek-Prover-V1.5-Base"],
+["text-generation","deepseek-ai/DeepSeek-Coder-V2-Instruct"],
+["text-generation","deepseek-ai/DeepSeek-Coder-V2-Base"],
+["text-generation","deepseek-ai/DeepSeek-Coder-V2-Lite-Base"],
+["text-generation","deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct"],
+["image-text-to-text","deepseek-ai/deepseek-vl-7b-chat"],
+["image-text-to-text","deepseek-ai/deepseek-vl-1.3b-base"],
+["image-text-to-text","deepseek-ai/deepseek-vl-7b-base"],
+["image-text-to-text","deepseek-ai/deepseek-vl-1.3b-chat"],
+["text-generation","deepseek-ai/deepseek-llm-67b-chat"],
+["text-generation","deepseek-ai/deepseek-llm-7b-chat"],
+["text-generation","deepseek-ai/deepseek-llm-67b-base"],
+["text-generation","deepseek-ai/deepseek-llm-7b-base"],
+["text-generation","deepseek-ai/deepseek-moe-16b-base"],
+["text-generation","deepseek-ai/deepseek-moe-16b-chat"],
+["text-generation","deepseek-ai/DeepSeek-V4-Flash-Base"],
+["text-generation","deepseek-ai/DeepSeek-V4-Flash"],
+["text-generation","deepseek-ai/DeepSeek-V4-Pro-Base"],
+["text-generation","deepseek-ai/DeepSeek-V4-Pro"],
+["text-generation","deepseek-ai/DeepSeek-V3.2-Exp"],
+["text-generation","deepseek-ai/DeepSeek-V3.2-Exp-Base"],
+["text-generation","deepseek-ai/DeepSeek-V3.2"],
+["text-generation","deepseek-ai/DeepSeek-V3.2-Speciale"],
+["text-generation","deepseek-ai/DeepSeek-R1"],
+["text-generation","deepseek-ai/DeepSeek-R1-Zero"],
+["text-generation","deepseek-ai/DeepSeek-R1-Distill-Llama-70B"],
+["text-generation","deepseek-ai/DeepSeek-R1-Distill-Qwen-32B"],
+["text-generation","deepseek-ai/DeepSeek-Math-V2"],
+["text-generation","deepseek-ai/deepseek-math-7b-instruct"],
+["text-generation","deepseek-ai/deepseek-math-7b-rl"],
+["text-generation","deepseek-ai/deepseek-math-7b-base"],
+["any-to-any","deepseek-ai/Janus-Pro-7B"],
+["any-to-any","deepseek-ai/Janus-Pro-1B"],
+["any-to-any","deepseek-ai/Janus-1.3B"],
+["text-generation","deepseek-ai/DeepSeek-V2-Chat-0628"],
+["text-generation","deepseek-ai/DeepSeek-V2-Chat"],
+["text-generation","deepseek-ai/DeepSeek-V2"],
+["text-generation","deepseek-ai/DeepSeek-V2-Lite"],
+["text-generation","deepseek-ai/deepseek-coder-33b-instruct"],
+["text-generation","deepseek-ai/deepseek-coder-6.7b-instruct"],
+["text-generation","deepseek-ai/deepseek-coder-7b-instruct-v1.5"],
+["text-generation","deepseek-ai/deepseek-coder-1.3b-instruct"],
+["text-generation","deepseek-ai/DeepSeek-V2.5"],
+["text-generation","deepseek-ai/DeepSeek-V2.5-1210"],
+["image-text-to-text","mistralai/NemoChonk-Flash-422B-A24B-Preview"],
+["image-text-to-text","mistralai/NemoChonk-Nano-95B-A7B-Preview"],
+["feature-extraction","mistralai/Mistral-Multimodal-Embed-1B"],
+["text-generation","mistralai/Shieldstral-1.0-3B"],
+["text-generation","mistralai/Mistral-Small-4-119B-2603"],
+["text-generation","mistralai/Ministral-3-14B-Instruct-2512"],
+["text-generation","mistralai/Ministral-3-8B-Instruct-2512"],
+["text-generation","mistralai/Ministral-3-3B-Instruct-2512"],
+["text-generation","mistralai/Ministral-3-14B-Reasoning-2512"],
+["automatic-speech-recognition","mistralai/Voxtral-Mini-4B-Realtime-Arabic"],
+["text-classification","mistralai/LIDstral-Arabic"],
+["image-text-to-text","mistralai/Mistral-Large-4-1T-A52B"],
+["time-series-forecasting","mistralai/Timestral-209M"],
+["time-series-forecasting","mistralai/Timestral-123M"],
+["time-series-forecasting","mistralai/Timestral-28M"],
+["time-series-forecasting","mistralai/Timestral-5M"],
+["text-generation","mistralai/Mistral-Medium-3.5-128B"],
+["text-to-speech","mistralai/Voxtral-4B-TTS-2603"],
+["audio-text-to-text","mistralai/Voxtral-Small-24B-2507"],
+["text-generation","mistralai/Ministral-3-14B-Instruct-2512-GGUF"],
+["text-generation","mistralai/Ministral-3-8B-Instruct-2512-GGUF"],
+["text-generation","mistralai/Ministral-3-3B-Instruct-2512-GGUF"],
+["text-generation","mistralai/Ministral-3-14B-Reasoning-2512-GGUF"],
+["text-generation","mistralai/Devstral-2-123B-Instruct-2512"],
+["text-generation","mistralai/Devstral-Small-2-24B-Instruct-2512"],
+["text-generation","mistralai/Ministral-3-14B-Instruct-2512-BF16"],
+["text-generation","mistralai/Ministral-3-8B-Instruct-2512-BF16"],
+["text-generation","mistralai/Ministral-3-3B-Instruct-2512-BF16"],
+["text-generation","mistralai/Ministral-3-8B-Reasoning-2512"],
+["text-generation","mistralai/Ministral-3-3B-Reasoning-2512"],
+["image-text-to-text","mistralai/Ministral-3-3B-Instruct-2512-ONNX"],
+["text-generation","mistralai/Mixtral-8x7B-Instruct-v0.1"],
+["text-generation","mistralai/Mistral-7B-Instruct-v0.2"],
+["text-generation","mistralai/Mistral-7B-Instruct-v0.1"],
+["text-generation","zai-org/GLM-5.4-FP8"],
+["text-generation","zai-org/GLM-5.4-BF16"],
+["text-generation","zai-org/GLM-5.4"],
+["image-text-to-text","zai-org/GLM-5.3-Flash-BF16"],
+["text-generation","zai-org/GLM-5.3-BF16"],
+["image-text-to-text","zai-org/GLM-5.3-Flash"],
+["text-generation","zai-org/GLM-5.3"],
+["image-to-text","zai-org/GLM-OCR"],
+["text-generation","zai-org/GLM-5.2-FP8"],
+["text-generation","zai-org/GLM-5.2"],
+["text-generation","zai-org/GLM-5"],
+["image-text-to-text","zai-org/GLM-4.1V-9B-Thinking"],
+["text-generation","zai-org/GLM-5.1"],
+["text-generation","zai-org/GLM-5.1-FP8"],
+["automatic-speech-recognition","zai-org/GLM-ASR-Nano-2512"],
+["text-generation","zai-org/GLM-5-FP8"],
+["text-generation","zai-org/GLM-4.7-Flash"],
+["text-generation","zai-org/GLM-4.7"],
+["text-to-image","zai-org/GLM-Image"],
+["text-to-speech","zai-org/GLM-TTS"],
+["image-text-to-text","zai-org/AutoGLM-Phone-9B-Multilingual"],
+["image-text-to-text","zai-org/AutoGLM-Phone-9B"],
+["text-generation","zai-org/GLM-4.7-FP8"],
+["image-text-to-text","zai-org/GLM-4.6V-Flash"],
+["image-text-to-text","zai-org/GLM-4.6V-FP8"],
+["image-text-to-text","zai-org/GLM-4.6V"],
+["image-text-to-text","moonshotai/Kimi-K3.1-Pro"],
+["image-text-to-text","moonshotai/Kimi-K3"],
+["text-generation","moonshotai/Kimi-K2-Thinking"],
+["text-generation","moonshotai/Kimi-K2-Instruct-0905"],
+["text-generation","moonshotai/Kimi-K2-Instruct"],
+["text-generation","moonshotai/Kimi-K2-Base"],
+["image-text-to-text","moonshotai/Kimi-VL-A3B-Thinking-2506"],
+["image-text-to-text","moonshotai/Kimi-VL-A3B-Instruct"],
+["image-text-to-text","moonshotai/Kimi-VL-A3B-Thinking"],
+["image-feature-extraction","moonshotai/MoonViT-SO-400M"],
+["text-generation","moonshotai/Moonlight-16B-A3B-Instruct"],
+["text-generation","moonshotai/Moonlight-16B-A3B"],
+["text-generation","moonshotai/Kimi-K2.7-Code"],
+["image-text-to-text","moonshotai/Kimi-K2.6"],
+["image-text-to-text","moonshotai/Kimi-K2.5"],
+["text-generation","moonshotai/Kimi-Linear-48B-A3B-Instruct"],
+["text-generation","moonshotai/Kimi-Linear-48B-A3B-Base"],
+["audio-text-to-text","moonshotai/Kimi-Audio-7B"],
+["audio-text-to-text","moonshotai/Kimi-Audio-7B-Instruct"],
+["text-generation","moonshotai/Kimi-Dev-72B"],
+["image-text-to-text","deepseek-ai/DeepSeek-V4.1-Flash-1214"],
+["text-generation","zai-org/GLM-4.6"],
+["text-generation","mistralai/Mistral-Large-3-675B-Instruct-2512"],
+["image-text-to-text","deepseek-ai/DeepSeek-V4.1-Flash"],
+["text-generation","mistralai/Mistral-Small-3.2-24B-Instruct-2506"],
+["text-generation","zai-org/GLM-4.5"],
+["text-generation","deepseek-ai/DeepSeek-R1-0528"],
+["text-generation","mistralai/Mistral-Small-3.1-24B-Instruct-2503"],
+["text-generation","zai-org/GLM-4.5-Air"],
+["text-generation","mistralai/Mistral-7B-Instruct-v0.3"],
+["image-text-to-text","zai-org/GLM-4.5V"],
+["text-generation","deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"],
+["text-generation","zai-org/GLM-Z1-9B-0414"],
+["text-generation","deepseek-ai/DeepSeek-R1-Distill-Qwen-7B"],
+["text-generation","mistralai/Mixtral-8x22B-Instruct-v0.1"],
+["text-generation","mistralai/Codestral-22B-v0.1"],
+["text-generation","zai-org/GLM-4-9B-0414"],
+["text-generation","deepseek-ai/DeepSeek-R1-Distill-Qwen-14B"],
+["text-generation","zai-org/glm-4-9b-chat"],
+["text-generation","deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"],
+["image-text-to-text","mistralai/Pixtral-12B-2409"],
+["image-text-to-text","unsloth/GLM-4.6V-Flash-GGUF"],
+["text-generation","unsloth/GLM-4-9B-0414-GGUF"],
+["text-generation","bartowski/moonshotai_Kimi-Linear-48B-A3B-Instruct-GGUF"],
+["text-generation","unsloth/Ministral-3-14B-Instruct-2512-GGUF"],
+["text-generation","bartowski/Mistral-7B-Instruct-v0.3-GGUF"],
+["text-generation","bartowski/Mistral-Nemo-Instruct-2407-GGUF"],
+["text-generation","bartowski/THUDM_GLM-4-32B-0414-GGUF"],
+["text-generation","unsloth/Devstral-Small-2507-GGUF"],
+["text-generation","bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF"],
+["text-generation","bartowski/Codestral-22B-v0.1-GGUF"],
+["text-generation","unsloth/DeepSeek-R1-Distill-Qwen-14B-GGUF"],
+["text-generation","unsloth/DeepSeek-R1-Distill-Qwen-32B-GGUF"],
+["text-generation","unsloth/DeepSeek-R1-Distill-Llama-8B-GGUF"],
+["text-generation","unsloth/Ministral-3-3B-Reasoning-2512-GGUF"],
+["image-text-to-text","unsloth/GLM-4.1V-9B-Thinking-GGUF"],
+["text-generation","unsloth/GLM-Z1-9B-0414-GGUF"],
+["text-generation","bartowski/DeepSeek-R1-Distill-Llama-70B-GGUF"],
+["text-generation","unsloth/GLM-4.7-Flash-GGUF"],
+["text-generation","unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF"],
+["text-generation","unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF"],
 ["text-generation","upstage/Solar-Open2-250B"],
 ["text-generation","unsloth/Qwen3-235B-A22B-Instruct-2507-GGUF"],
 ["text-generation","Qwen/Qwen3-235B-A22B-Instruct-2507"],
@@ -1874,14 +2087,22 @@ function resetAtlas(){
 }
 function filterAtlas(){
  const query=$('atlasQuery').value.trim().toLowerCase();
- const rows=atlas.filter(([tag,id])=>(!atlasTask.value||tag===atlasTask.value)&&id.toLowerCase().includes(query));
+ const family=$('atlasFamily').value;
+ $('familyGuide').hidden=!family;
+ const rows=atlas.filter(([tag,id])=>(!family||familyOf(id)===family)&&
+  (!$('publisherOnly').checked||Object.hasOwn(publishers,id.split('/')[0]))&&(!atlasTask.value||tag===atlasTask.value)&&id.toLowerCase().includes(query));
  atlasRepo.replaceChildren(...rows.map(([tag,id])=>new Option(id+' · '+tag,id)));
  $('atlasCount').textContent=rows.length+' / '+atlas.length+' repositories · dépôts';
  resetAtlas();
 }
 atlasTask.add(new Option('All tasks · Tous les usages',''));
 for(const tag of [...new Set(atlas.map(r=>r[0]))].sort())atlasTask.add(new Option(tag,tag));
-atlasTask.onchange=$('atlasQuery').oninput=filterAtlas;
+$('familyGuide').onclick=()=>{
+ $('guideFamily').value=$('atlasFamily').value;
+ $('catalogQuery').value='';$('browseAll').checked=true;
+ updateGuide();$('offlineList').focus();
+};
+$('atlasFamily').onchange=$('publisherOnly').onchange=atlasTask.onchange=$('atlasQuery').oninput=filterAtlas;
 atlasRepo.onchange=resetAtlas;filterAtlas();
 atlasPlan.onchange=()=>{
  const plan=bundles[atlasPlan.selectedIndex];
@@ -1906,7 +2127,7 @@ $('atlasGet').onclick=()=>atlasAction(async()=>{
  const plan=bundles[atlasPlan.selectedIndex];
  if(!plan||!confirm([plan.repo,plan.revision,plan.label,plan.files.length+' files · '+plan.size+' bytes',
  'Models/Bundles/ · Network download. Review license first. No automatic launch.'].join('\n')))return;
- const controls=[atlasRepo,atlasTask,atlasPlan,$('atlasQuery'),$('atlasGet'),$('atlasRead')];
+ const controls=[atlasRepo,atlasTask,atlasPlan,$('atlasFamily'),$('publisherOnly'),$('atlasQuery'),$('atlasGet'),$('atlasRead')];
  controls.forEach(c=>c.disabled=true);
  const status=$('atlasStatus');
  status.textContent='Checking metadata and disk…';

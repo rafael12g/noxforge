@@ -43,7 +43,20 @@ with sync_playwright() as pw:
  p.goto('http://'+srv.host+'/#'+srv.token)
  p.wait_for_selector('#location:has-text("Models/")')
  p.click('#atlasPanel summary')
- assert p.locator('#atlasRepo option').count()>=500
+ assert p.locator('#atlasRepo option').count()==1007
+ p.check('#publisherOnly')
+ for family,repo in [('DeepSeek','deepseek-ai/DeepSeek-V4.1-Flash-1214'),
+                     ('Mistral','mistralai/Mistral-Large-4-1T-A52B'),
+                     ('GLM','zai-org/GLM-5.4'),('Kimi','moonshotai/Kimi-K3.1-Pro')]:
+  p.select_option('#atlasFamily',family)
+  ids=p.locator('#atlasRepo option').evaluate_all("opts=>opts.map(o=>o.value)")
+  assert repo in ids and all(i.split('/')[0]==repo.split('/')[0] for i in ids)
+ p.click('#familyGuide')
+ assert 'Kimi-Linear' in p.input_value('#offlineList')
+ p.select_option('#guideFamily','')
+ p.uncheck('#browseAll')
+ p.uncheck('#publisherOnly')
+ p.select_option('#atlasFamily','')
  assert p.evaluate("new Set(atlas.map(r=>r[1].toLowerCase())).size===atlas.length")
  p.fill('#atlasQuery','Solar-Open2-250B')
  assert p.input_value('#atlasRepo')=='upstage/Solar-Open2-250B'
@@ -98,7 +111,7 @@ with sync_playwright() as pw:
  assert p.locator('#offlineList option').count()>2
  p.select_option('#purpose','code')
  p.check('#browseAll')
- assert p.locator('#offlineList option').count()==42
+ assert p.locator('#offlineList option').count()==59
  p.fill('#catalogQuery','Qwen3.8')
  assert 'UD-Q4_K_M' in p.inner_text('#offlineList')
  assert 'Disk short' in p.inner_text('#offlineInfo') and p.is_disabled('#offlineReview')
