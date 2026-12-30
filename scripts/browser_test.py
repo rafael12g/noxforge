@@ -42,10 +42,16 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e: print(e))
  p.goto('http://'+srv.host+'/#'+srv.token)
  p.wait_for_selector('#location:has-text("Models/")')
+ calls=[]
  def fake_hub(route):
+  calls.append(route.request.post_data_json)
   op=route.request.post_data_json['op']
   if op=='hub_search':
    route.fulfill(json=['demo/model-GGUF'])
+  elif op=='hub_files' and calls[-1]['repo'].startswith('Qwen/'):
+   name='qwen2.5-coder-7b-instruct-q4_k_m.gguf'
+   route.fulfill(json=[dict(repo=calls[-1]['repo'],file=name,size=4680000000,
+      license='test',path='Models/Code/'+name,revision='a'*40,sha256='c'*64)])
   elif op=='hub_files':
    route.fulfill(json=[dict(repo='demo/model-GGUF',file=f'chat-Q{q}.gguf',size=q*2**30,
                             license='mit',path='Models/Chat/test.gguf',revision='a'*40,
@@ -53,6 +59,28 @@ with sync_playwright() as pw:
   else:
    route.abort()
  p.route('**/api',fake_hub)
+ p.evaluate("""() => showDrive({files:[],ram:{available:10*2**30},free:10*2**30,
+   total:20*2**30,skipped:0},false)""")
+ assert p.locator('#offlineList option').count()==4
+ p.select_option('#purpose','light')
+ assert p.locator('#offlineList option').count()==8
+ assert '0.5B' in p.input_value('#offlineList')
+ p.select_option('#purpose','reason')
+ assert p.locator('#offlineList option').count()==2
+ p.select_option('#purpose','code')
+ assert not calls
+ p.click('#offlineReview')
+ p.wait_for_selector('#hubEstimate:has-text("AutoFit")')
+ assert p.input_value('#hubFile')=='qwen2.5-coder-7b-instruct-q4_k_m.gguf'
+ assert calls==[dict(op='hub_files',group='Code',repo='Qwen/Qwen2.5-Coder-7B-Instruct-GGUF')]
+ p.select_option('#offlineList','Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF')
+ p.click('#offlineReview')
+ p.wait_for_selector('#hubStatus:has-text("Catalog file unavailable")')
+ assert p.is_disabled('#hubGet')
+ assert p.evaluate("""() => offlineOptions('code',[{path:'Code/abcdef012345-qwen2.5-coder-7b-instruct-q4_k_m.gguf'}],
+   9e9,10e9,0).length""")==1
+ assert p.evaluate("""() => offlineOptions('chat',[],1,10e9,0).length""")==0
+ assert p.evaluate("""() => offlineOptions('chat',[],9e9,null,0).length""")==0
  p.select_option('#purpose','code')
  p.click('#prepareSearch')
  assert p.input_value('#hubQuery')=='Qwen2.5 Coder'

@@ -4,6 +4,12 @@
 
 **FR** — T = texte à essayer avec un serveur compatible. V = images à venir. R = recherche documentaire prévue. S = moteur spécialisé à intégrer. E = piste expérimentale. Aucun modèle réel n’a encore été validé dans la CI. Les familles peuvent inclure plusieurs variantes et licences.
 
+## Offline catalog · Catalogue intégré
+
+Choose an activity in **Library → Model guide**. Eight single-file Q4_K_M candidates are bundled as metadata only. The list excludes matching filenames (including the Hub digest prefix), then checks estimated disk and memory budgets. Renaming files can hide a match. Size estimates are rounded. **Check on Hugging Face** requests metadata for the chosen repository. Review the exact file, publisher and license before approving any transfer.
+
+Dans **Library**, choisis ton usage. Le catalogue fonctionne hors ligne avec huit références Q4_K_M. Les poids restent à télécharger. Le classement repose sur des tailles arrondies et la mémoire estimée. Un nom identique peut masquer une autre version. **Vérifier en ligne** consulte le dépôt sans télécharger le modèle. Vérifie la licence et la source avant de confirmer.
+
 ## 01 / Chat, code and reasoning
 
 T means the text protocol exists. A server must actually load an instruction-tuned checkpoint with a suitable chat template. Size bands are selection targets, not memory guarantees.
