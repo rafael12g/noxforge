@@ -145,6 +145,7 @@ with sync_playwright() as pw:
  p.screenshot(path='dashboard.png',full_page=True)
  shot('drive','h1:visible')
  p.click('#compare')
+ assert p.is_hidden('#driveReport')
  shot('compare','#check')
  assert '1 missing · 1 resized · 1 added · 4 same' in p.inner_text('#check')
  p.set_viewport_size({'width':390,'height':830})
@@ -159,6 +160,9 @@ with sync_playwright() as pw:
  with p.expect_download() as exported:p.click('#manifest')
  baseline=exported.value.path()
  assert not {'runtimes','launcher','ram','gpus','packages'}.intersection(json.loads(baseline.read_text()))
+ manifest=json.loads(baseline.read_text())
+ assert set(manifest)=={'demo','skipped','files'}
+ assert all(set(row)=={'path','size'} for row in manifest['files'])
  (folder/'missing.gguf').unlink()
  (folder/'resize.gguf').write_bytes(b'new size')
  (folder/'added.onnx').touch()
@@ -169,11 +173,22 @@ with sync_playwright() as pw:
  p.wait_for_selector('#check:has-text("1 missing · 1 resized · 1 added · 1 same")')
  assert 'missing.gguf' in p.inner_text('#changes')
  shot('changes','#changes')
+ p.click('#driveReport summary')
+ with p.expect_download() as report:p.click('#reportDownload')
+ summary=report.value.path().read_text()
+ assert summary==p.inner_text('#reportPreview')
+ assert summary.splitlines()==[
+  'NoxForge | Drive check | Scan complete',
+  'Before: 3 | After: 3','Missing: 1 | Resized: 1 | Added: 1',
+  'Same path and size: 1','Skipped before: 0 | Skipped after: 0',
+  'File contents were not verified.']
+ p.click('#dismiss')
+ assert p.is_hidden('#driveReport') and not p.text_content('#reportPreview')
  def check_json(data,expected):
   p.set_input_files('#baseline',dict(name='test.json',mimeType='application/json',buffer=data))
   p.wait_for_selector('#check:has-text("'+expected+'")')
  check_json(b'{','Invalid JSON')
- assert not p.inner_text('#changes')
+ assert not p.inner_text('#changes') and p.is_hidden('#driveReport')
  old=json.loads(baseline.read_bytes())
  old['demo']=True
  check_json(json.dumps(old).encode(),'Demo exports')
@@ -182,6 +197,7 @@ with sync_playwright() as pw:
  old['files'][0]['path']='<img src=x>'
  check_json(json.dumps(old).encode(),'Incomplete scan')
  assert p.locator('#changes img').count()==0
+ assert 'Incomplete scan' in p.text_content('#reportPreview') and '<img' not in p.text_content('#reportPreview')
  old['files'].append(old['files'][0])
  check_json(json.dumps(old).encode(),'duplicate paths')
  p.click('button[data-page=lab]')
