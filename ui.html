@@ -83,6 +83,12 @@ At 2,048 tokens we allow the file size plus the larger of 2 GiB and 20% of file 
 <button id="compare">Compare inventory</button><button id="dismiss" hidden>Clear</button>
 </div></div>
 <p class="sub" id="check" role="status"></p>
+<details id="driveReport" hidden>
+<summary style="cursor:pointer;color:#87f1d3">Share test results · Partager le bilan</summary>
+<p class="sub">Counts only. No filenames or device details. Nothing is sent. · Compteurs uniquement, aucun envoi automatique.</p>
+<pre id="reportPreview" style="white-space:pre-wrap"></pre>
+<button id="reportDownload">Download TXT · Télécharger</button>
+</details>
 <div id="changes" style="overflow-wrap:anywhere;max-height:230px;overflow:auto"></div>
 <button id="nextChanges" hidden>Show more changes</button>
 </div>
@@ -434,6 +440,10 @@ const example=[
  ['Chat/SmolLM3-3B-Q4_K_M.gguf',1.9],['Embeddings/BGE-M3.safetensors',1.1]
 ].map(([path,size])=>({path,size:Math.round(size*1e9),group:path.split('/')[0],format:path.split('.').pop().toUpperCase(),quant:path.match(/Q\d_K_M/)?.[0]}));
 function resetCheck(){
+ $('driveReport').hidden=true;
+ $('driveReport').open=false;
+ $('reportPreview').textContent='';
+ $('reportDownload').onclick=null;
  $('changes').replaceChildren();
  $('dismiss').hidden=$('nextChanges').hidden=true;
  $('nextChanges').onclick=null;
@@ -466,6 +476,19 @@ function compareInventory(old){
   (skipped?'Incomplete scan · '+skipped+' skipped across both scans. ':'')+
   previous.size+' missing · '+changed+' resized · '+added+' added · '+(stock.files.length-added-changed)+' same path & size. Contents unchecked.';
  $('dismiss').hidden=false;
+ if(!demoMode){
+  const summary=[
+   'NoxForge | Drive check | '+(skipped?'Incomplete scan':'Scan complete'),
+   'Before: '+old.files.length+' | After: '+stock.files.length,
+   'Missing: '+previous.size+' | Resized: '+changed+' | Added: '+added,
+   'Same path and size: '+(stock.files.length-added-changed),
+   'Skipped before: '+old.skipped+' | Skipped after: '+stock.skipped,
+   'File contents were not verified.'
+  ].join('\n');
+  $('reportPreview').textContent=summary;
+  $('reportDownload').onclick=()=>downloadLocal('noxforge-drive-check.txt',summary,'text/plain');
+  $('driveReport').hidden=false;
+ }
  let offset=0;
  function render(){
   for(const [label,value] of changes.slice(offset,offset+50)){
@@ -754,8 +777,12 @@ $('format').onchange=$('query').oninput=()=>{limit=100;filterFiles()};
 $('more').onclick=()=>{limit+=100;filterFiles()};
 $('manifest').onclick=()=>{
  if(!stock||!confirm('Download inventory including relative file names?'))return;
- const a=document.createElement('a');a.download='noxforge-inventory.json';
- a.href=URL.createObjectURL(new Blob([JSON.stringify({demo:demoMode,...stock,launcher:undefined,runtimes:undefined},null,2)],{type:'application/json'}));
+ const files=stock.files.map(({path,size})=>({path,size}));
+ downloadLocal('noxforge-inventory.json',JSON.stringify({demo:demoMode,skipped:stock.skipped,files},null,2),'application/json');
+};
+function downloadLocal(name,content,type){
+ const a=document.createElement('a');a.download=name;
+ a.href=URL.createObjectURL(new Blob([content],{type}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 };
 $('coil').innerHTML=$('swirl').innerHTML;

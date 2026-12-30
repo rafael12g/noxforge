@@ -49,6 +49,7 @@ In **Library**, choose **Get Qwen2.5 0.5B** and review the 491 MB download, or s
 1. Put your models in `Models/`, select **Rescan**, then **↓ Inventory**. Keep the JSON private. It contains relative filenames.
 2. Open NoxForge on the destination computer, select **Rescan → Compare inventory** and choose the original JSON.
 3. Review differences before removing the originals. Filters are ignored. Renames appear as a missing file and an addition. Equal sizes do not prove equal contents.
+4. Open **Share test results** after a real comparison. Preview the counts and download the TXT locally. It excludes filenames, paths, hardware details and chat data. A skipped file makes the scan incomplete. Nothing is posted automatically.
 
 **[Share your drive test in #11](https://github.com/rafael12g/noxforge/issues/11)** · Include your OS, drive type and counts. Keep paths and JSON private. If this helped you catch a missing file, consider starring NoxForge.
 
