@@ -6,9 +6,9 @@
 
 ## Offline catalog · Catalogue intégré
 
-Choose an activity in **Library → Model guide**. 42 single-file Q4_K_M or UD-Q4_K_M candidates are bundled as metadata only. The list excludes matching filenames (including the Hub digest prefix), then checks estimated disk and memory budgets. Renaming files can hide a match. Size estimates are rounded. **Check on Hugging Face** requests metadata for the chosen repository. Review the exact file, publisher and license before approving any transfer.
+Choose an activity in **Library → Model guide**. 59 single-file Q4_K_M or UD-Q4_K_M candidates are bundled as metadata only. The list excludes matching filenames (including the Hub digest prefix), then checks estimated disk and memory budgets. Renaming files can hide a match. Size estimates are rounded. **Check on Hugging Face** requests metadata for the chosen repository. Review the exact file, publisher and license before approving any transfer.
 
-Dans **Library**, choisis ton usage. Le catalogue fonctionne hors ligne avec 42 références Q4_K_M ou UD-Q4_K_M. Les poids restent à télécharger. Le classement repose sur des tailles arrondies et la mémoire estimée. Un nom identique peut masquer une autre version. **Vérifier en ligne** consulte le dépôt sans télécharger le modèle. Vérifie la licence et la source avant de confirmer.
+Dans **Library**, choisis ton usage. Le catalogue fonctionne hors ligne avec 59 références Q4_K_M ou UD-Q4_K_M. Les poids restent à télécharger. Le classement repose sur des tailles arrondies et la mémoire estimée. Un nom identique peut masquer une autre version. **Vérifier en ligne** consulte le dépôt sans télécharger le modèle. Vérifie la licence et la source avant de confirmer.
 
 **All models** shows every size, including files over budget. Search by family. Text only, even for vision-capable models. Check runtime support. [Qwen4 35B](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main) uses a separate directory layout outside this single-file workflow.
 
@@ -74,7 +74,7 @@ Discovery links: [Qwen](https://huggingface.co/Qwen) · [Gemma](https://huggingf
 
 ## Atlas · Multi-file repositories
 
-**Library → Atlas** searches a 2026-12-30 snapshot of public [Hugging Face model listings](https://huggingface.co/models) by pipeline tag and repository ID. The 830 distinct IDs across 22 tasks include conversions, variants and specialist components. Listings can move, become gated or disappear. They are discovery links, not endorsements, benchmarks or 830 independent architectures. Review each model card and license.
+**Library → Atlas** searches a 2026-12-30 snapshot of public [Hugging Face model listings](https://huggingface.co/models) by pipeline tag and repository ID. The 1,007 distinct IDs across 26 tasks include conversions, variants and specialist components. Listings can move, become gated or disappear. They are discovery links, not endorsements, benchmarks or 1,007 independent architectures. Review each model card and license.
 
 **Inspect files** contacts the chosen repository. Review the revision, paths and total before confirming. Downloads preserve subdirectories in `Models/Bundles/owner/repository/revision/`. Retry the same revision to resume and recheck existing files. A new revision uses a separate directory. A data-only bundle can include multiple variants. It excludes scripts, pickle weights and unsupported paths. It may lack files required by external engines. Only GGUF text chat via compatible llama.cpp is integrated. Do not start a projector or diffusion model as a chat model.
 
@@ -82,3 +82,10 @@ Discovery links: [Qwen](https://huggingface.co/Qwen) · [Gemma](https://huggingf
 - [Solar Open2 250B](https://huggingface.co/upstage/Solar-Open2-250B) uses Safetensors. Use the publisher's supported external runtime. Parameter count alone does not determine RAM, VRAM or disk requirements.
 
 **Français** — Dans Atlas, filtre par tâche ou nom, puis vérifie en ligne les fichiers disponibles. Contrôle la licence et le poids total avant transfert. Les poids LFS sont contrôlés par SHA-256 et les petits fichiers Git par identifiant de contenu. Un dépôt peut inclure plusieurs variantes. Un ensemble de données ne garantit pas une installation complète. Les moteurs audio, vision et diffusion restent externes. Le chat texte ne charge que des GGUF compatibles. Pour les lots fractionnés, garde les noms et dossiers d’origine. Un fichier renommé, un index incomplet ou des composants incompatibles peuvent empêcher le chargement.
+
+
+## Versions · DeepSeek, Mistral, GLM, Kimi
+
+Atlas combines family, task and search filters. **Original publishers** restricts results to [DeepSeek](https://huggingface.co/deepseek-ai), [Mistral](https://huggingface.co/mistralai), [Z.ai](https://huggingface.co/zai-org) and [Moonshot](https://huggingface.co/moonshotai). Other matches use repository names and may be third-party conversions or derivatives. Large reference checkpoints can exceed 250B. Check the exact file list and runtime before downloading.
+
+Dans Atlas, sélectionne une famille puis saisis une version ou un usage. **GGUF de la famille** affiche les variantes du guide, toutes tailles confondues. Décoche **Tout le catalogue** pour revenir aux propositions selon l’usage, la mémoire et le disque. La sélection GGUF peut viser une autre génération du même éditeur. Une référence audio ou vision ne rend pas le chat multimodal.
