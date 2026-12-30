@@ -31,3 +31,24 @@ On Windows x64, Prepare runtime can contact GitHub for a fixed list of llama.cpp
 ## Public model search
 
 Model Hub sends search terms, repository IDs and selected download requests to Hugging Face. No authentication tokens are required. Results are third-party content. Review each publisher and model card. The app checks the selected revision, path, byte count and SHA-256 against public metadata, then checks the transfer digest and GGUF magic before publishing a file. This is not a safety review. Partial downloads remain under Models. Use a trusted writable drive and only one writer at a time.
+
+## Local session and storage boundaries
+
+Keep the printed session link private. The browser sends the session token in a header.
+The local API requires the exact origin and host, a single session header, JSON content
+and a fixed body length up to 512,000 bytes. Each UI response authorizes its bootstrap
+script with a fresh nonce. This assumes a trusted copy of the application and its UI.
+
+Benchmark JSON and non-streaming CLI responses are limited to 16 MiB. Streaming chat
+accepts up to 1 MiB per line and 16 MiB per response. Split larger reports at the source.
+
+NoxForge checks the selected llama-server executable against its in-memory SHA-256
+fingerprint before starting it. After an intentional update, verify the distribution
+and restart NoxForge. This check covers the executable within one session only.
+It cannot authenticate the original selection, libraries, drivers or model files.
+
+Snapshot checks cover the immediate directory, database, journal, WAL and SHM files.
+New database files request owner-only permissions on POSIX. Existing permissions
+are unchanged. Use OS access controls and an encrypted volume for private content.
+The database itself remains plaintext. File checks assume exclusive control of the
+folder during operations. Avoid shared writable folders and untrusted removable media.
