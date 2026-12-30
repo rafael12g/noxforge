@@ -1,4 +1,5 @@
 """Offline system inventory and explicit, local conversation snapshots."""
+import base64
 import json
 import os
 import platform
@@ -78,6 +79,22 @@ def validate(chat):
     return chat
 
 
+def snapshot(chat):
+    if not isinstance(chat, dict) or "sealed" not in chat:
+        return validate(chat)
+    if (set(chat) != {"sealed", "salt", "iv", "data"}
+            or type(chat["sealed"]) is not int or chat["sealed"] != 1):
+        raise ValueError("Invalid encrypted copy.")
+    for name, length in (("salt", 16), ("iv", 12), ("data", None)):
+        field = chat[name]
+        if not isinstance(field, str) or len(field) > 512000:
+            raise ValueError("Invalid encrypted field.")
+        raw = base64.b64decode(field, validate=True)
+        if (len(raw) < 17 if length is None else len(raw) != length):
+            raise ValueError("Invalid encrypted field length.")
+    return chat
+
+
 def check_storage():
     # Recheck on each operation, including after moving a portable library.
     for suffix in (None, "", "-journal", "-wal", "-shm"):
@@ -98,7 +115,7 @@ def archive(data):
     if op == "archives" and not DATABASE.exists():
         return []
     if op == "store":
-        chat = validate(data["chat"])
+        chat = snapshot(data["chat"])
     elif op != "archives" and type(data.get("id")) is not int:
         raise ValueError("Invalid snapshot ID")
     DATABASE.parent.mkdir(mode=0o700, exist_ok=True)
@@ -116,7 +133,7 @@ def archive(data):
                    "created TEXT DEFAULT CURRENT_TIMESTAMP, title TEXT, content TEXT)")
         if op == "store":
             return db.execute("INSERT INTO chats(title,content) VALUES (?,?)",
-                              (chat["title"], json.dumps(chat))).lastrowid
+                              (chat.get("title", "Encrypted chat · Chiffré"), json.dumps(chat))).lastrowid
         if op == "archives":
             return db.execute("SELECT id,created,title FROM chats ORDER BY id DESC").fetchall()
         if op == "forget":
@@ -124,7 +141,7 @@ def archive(data):
         row = db.execute("SELECT content FROM chats WHERE id=?", (data["id"],)).fetchone()
         if not row:
             raise ValueError("Snapshot no longer exists.")
-        return validate(json.loads(row[0]))
+        return snapshot(json.loads(row[0]))
 
 
 def host_memory():
