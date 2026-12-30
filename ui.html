@@ -21,6 +21,15 @@
 <div class="metric"><span>Free space</span><strong id="space">–</strong><p id="capacity"></p></div></div>
 <p class="sub" id="hostRam" aria-live="polite"></p>
 <div class="sub" id="gpuMemory" style="white-space:pre-line;overflow-wrap:anywhere"></div>
+<details class="panel" id="betaPanel" hidden>
+<summary>Test the library · Tester la bibliothèque</summary>
+<p>Check your files after a rescan. For a second PC, move the same SSD and reopen NoxForge.<br>
+Vérifie tes fichiers après un scan. Sur un deuxième PC, rouvre NoxForge depuis le même SSD.</p>
+<div id="betaFields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px"></div>
+<p>Only the preview below is saved. Nothing is sent. · Seul ce bilan sera téléchargé. Aucun envoi automatique.</p>
+<pre id="betaPreview" style="white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mint)"></pre>
+<button id="betaSave" class="accent">Download feedback · Télécharger le bilan</button>
+</details>
 <details class="panel" id="hub">
 <summary style="cursor:pointer;font-size:18px;font-weight:bold;color:var(--mint)">Model Hub · Find a GGUF on Hugging Face</summary>
 <p class="sub">Search sends your query to Hugging Face. Public files are not vetted. Review the publisher and license before downloading.</p>
@@ -606,7 +615,40 @@ function setupAutoFit(files,available,gpus,launcher){
  pick.onclick=()=>{if(best){select.value=best.path;explain();select.focus()}};
  explain();
 }
+const betaQuestions=[
+ ['System / Système',['Windows','Linux','macOS','Other / Autre']],
+ ['Expected files / Fichiers attendus'],
+ ['Local chat / Chat local'],
+ ['Same library on PC 2 / Même bibliothèque sur PC 2']
+];
+function previewBeta(){
+ const lines=['NoxForge | Library test v1 | Self-reported / Déclaratif'];
+ for(const [i,[title]] of betaQuestions.entries()){
+  const field=$('betaField'+i);
+  lines.push(title+' : '+field.options[field.selectedIndex].text);
+ }
+ $('betaPreview').textContent=lines.join('\n');
+}
+betaQuestions.forEach(([title,options],i)=>{
+ const label=document.createElement('label'),field=document.createElement('select');
+ label.style.display='grid';label.style.gap='8px';label.textContent=title;
+ field.id='betaField'+i;
+ field.add(new Option(i?'Untested / Non testé':'Unspecified / Non précisé'));
+ for(const value of options||['Yes / Oui','No / Non'])field.add(new Option(value));
+ field.onchange=previewBeta;
+ label.append(field);$('betaFields').append(label);
+});
+previewBeta();
+$('betaSave').onclick=()=>{
+ if(!stock||demoMode)return;
+ previewBeta();
+ const a=document.createElement('a');
+ a.download='NoxForge-feedback.txt';
+ a.href=URL.createObjectURL(new Blob([$('betaPreview').textContent],{type:'text/plain;charset=utf-8'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
 function showDrive(data,demo){
+ $("betaPanel").hidden=demo;
  $('hub').hidden=demo;
  hubRam=data.ram?.available;hubGpus=data.gpus||[];estimateHub();
  $('ssdPanel').hidden=demo;
