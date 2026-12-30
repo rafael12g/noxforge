@@ -71,3 +71,14 @@ T means the text protocol exists. A server must actually load an instruction-tun
 Earlier informal labels such as DeepSeek 4.1 Flash, Mistral 5 Nano, GLM-5.3 Flash, Qwen4 and Kimi K3.1 Pro need an exact upstream identifier and artifact before inclusion in a download plan. No SSD total is guaranteed.
 
 Discovery links: [Qwen](https://huggingface.co/Qwen) · [Gemma](https://huggingface.co/google) · [DeepSeek](https://huggingface.co/deepseek-ai) · [Mistral](https://huggingface.co/mistralai) · [GGML](https://github.com/ggml-org) · [Model search](https://huggingface.co/models)
+
+## Atlas · Multi-file repositories
+
+**Library → Atlas** searches a 2026-12-30 snapshot of public [Hugging Face model listings](https://huggingface.co/models) by pipeline tag and repository ID. The 830 distinct IDs across 22 tasks include conversions, variants and specialist components. Listings can move, become gated or disappear. They are discovery links, not endorsements, benchmarks or 830 independent architectures. Review each model card and license.
+
+**Inspect files** contacts the chosen repository. Review the revision, paths and total before confirming. Downloads preserve subdirectories in `Models/Bundles/owner/repository/revision/`. Retry the same revision to resume and recheck existing files. A new revision uses a separate directory. A data-only bundle can include multiple variants. It excludes scripts, pickle weights and unsupported paths. It may lack files required by external engines. Only GGUF text chat via compatible llama.cpp is integrated. Do not start a projector or diffusion model as a chat model.
+
+- [Qwen3 235B Q4_K_M](https://huggingface.co/unsloth/Qwen3-235B-A22B-Instruct-2507-GGUF/tree/main/Q4_K_M) has three parts. Standard five-digit GGUF sets are grouped by directory and full prefix. Missing parts exclude a set. AutoFit sums sizes. Launch checks each header and any digests recorded in this session, then passes the first part to llama-server. A single manual hash cannot validate a set.
+- [Solar Open2 250B](https://huggingface.co/upstage/Solar-Open2-250B) uses Safetensors. Use the publisher's supported external runtime. Parameter count alone does not determine RAM, VRAM or disk requirements.
+
+**Français** — Dans Atlas, filtre par tâche ou nom, puis vérifie en ligne les fichiers disponibles. Contrôle la licence et le poids total avant transfert. Les poids LFS sont contrôlés par SHA-256 et les petits fichiers Git par identifiant de contenu. Un dépôt peut inclure plusieurs variantes. Un ensemble de données ne garantit pas une installation complète. Les moteurs audio, vision et diffusion restent externes. Le chat texte ne charge que des GGUF compatibles. Pour les lots fractionnés, garde les noms et dossiers d’origine. Un fichier renommé, un index incomplet ou des composants incompatibles peuvent empêcher le chargement.

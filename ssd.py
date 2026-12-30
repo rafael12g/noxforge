@@ -110,14 +110,10 @@ def _transfer(root, plan, progress, repo, remote, group, filename, expected):
         out.flush()
         os.fsync(out.fileno())
         out.seek(0)
-        if out.read(4) != b"GGUF":
+        if filename.lower().endswith(".gguf") and out.read(4) != b"GGUF":
             raise ValueError("Invalid GGUF header. Move the .part file aside before retrying.")
         out.seek(0)
-        digest = hashlib.sha256()
-        for chunk in iter(lambda: out.read(1024 * 1024), b""):
-            digest.update(chunk)
-        if digest.hexdigest() != expected:
-            raise ValueError("SHA-256 mismatch. Move the .part file aside before retrying.")
+        verify_stream(out, expected, size)
     try:
         publish(part, dest)
     except FileExistsError:
@@ -150,10 +146,10 @@ def publish(part, dest):
     part.unlink()
 
 
-def model_file(root, relative):
+def model_file(root, relative, *, shard=False):
     if (not isinstance(relative, str) or not relative.lower().endswith(".gguf")
             or any(c in relative for c in ':\\\0') or not relative.isprintable()
-            or re.search(r'-\d+-of-\d+\.gguf$', relative, re.I)):
+            or not shard and re.search(r'-\d+-of-\d+\.gguf$', relative, re.I)):
         raise ValueError("Choose one standalone GGUF.")
     path = root
     if portable.linked(root.lstat()):
@@ -257,7 +253,10 @@ class Runtime:
             if self.child and self.child.poll() is None:
                 raise ValueError("Stop the current SSD model first.")
             binary, extra = self.launch_args(runtime, layers)
-            path = model_file(root, relative)
+            parts = launch_files(root, relative)
+            path = parts[0][1]
+            if len(parts) > 1 and expected:
+                raise ValueError("A single digest cannot verify a split model.")
             with socket.socket() as probe:
                 # A stopped server may leave TIME_WAIT sockets on Linux.
                 # A live listener still blocks this bind. Windows reuse differs.
@@ -267,7 +266,8 @@ class Runtime:
                     probe.bind(("127.0.0.1", port))
                 except OSError:
                     raise ValueError("Port occupied. Existing server left untouched.") from None
-            self.verify_model(path, relative, expected)
+            for name, part in parts:
+                self.verify_model(part, name, expected)
             self.verify(binary)
             self.alias = "ssd-" + secrets.token_hex(8)
             self.child = subprocess.Popen([str(binary), "-m", str(path), "--host",
@@ -275,7 +275,7 @@ class Runtime:
                 cwd=binary.parent, stdin=subprocess.DEVNULL)
             child, alias = self.child, self.alias
         try:
-            deadline = time.monotonic() + 180
+            deadline = time.monotonic() + (900 if len(parts) > 1 else 180)
             while time.monotonic() < deadline:
                 if child.poll() is not None:
                     raise ValueError("llama-server exited. Check terminal logs.")
@@ -355,3 +355,124 @@ def hub_install(root, approved, progress):
                 return _transfer(root, plan, progress, plan["repo"], plan["file"],
                                  plan["group"], plan["path"].split("/")[-1], plan["sha256"])
     raise ValueError("Metadata changed. Reload the files before downloading.")
+
+# Standard llama.cpp split naming. Never follow a list of paths from a manifest.
+_SPLIT = re.compile(r"(.+)-(\d{5})-of-(\d{5})\.gguf")
+_SAFE = re.compile(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,149}")
+
+
+def split_names(name):
+    m = _SPLIT.fullmatch(name)
+    if not m or not 1 <= int(m[2]) <= int(m[3]) <= 512 or int(m[3]) < 2:
+        raise ValueError("Invalid split GGUF numbering.")
+    return [f"{m[1]}-{i:05d}-of-{m[3]}.gguf" for i in range(1, int(m[3])+1)]
+
+
+def launch_files(root, relative):
+    if isinstance(relative, str) and _SPLIT.fullmatch(relative):
+        names = split_names(relative)
+        if names[0] != relative:
+            raise ValueError("Select the first GGUF shard.")
+        return [(name, model_file(root, name, shard=True)) for name in names]
+    return [(relative, model_file(root, relative))]
+
+
+def bundle_plans(repo):
+    """Build read-only plans from a public repository. No publisher code or pickle."""
+    if not isinstance(repo, str) or not _REPO.fullmatch(repo):
+        raise ValueError("Invalid repository.")
+    meta = _metadata("/" + repo + "?blobs=true")
+    if (meta.get("id") != repo or meta.get("private") or meta.get("gated")
+            or not re.fullmatch("[a-f0-9]{40}", str(meta.get("sha", "")))):
+        raise ValueError("Public revision unavailable.")
+    files = {}
+    seen = set()
+    for row in meta.get("siblings", []):
+        name = row.get("rfilename", "")
+        if not name.lower().endswith((".gguf", ".safetensors", ".onnx", ".json", ".txt", ".model")):
+            continue
+        parts = name.split("/")
+        if len(parts) > 8 or any(not _SAFE.fullmatch(p) or p.endswith(".") or
+                re.fullmatch(r"con|prn|aux|nul|com\d|lpt\d", p.split(".")[0], re.I) for p in parts):
+            continue
+        size = row.get("size")
+        sha = (row.get("lfs") or {}).get("sha256")
+        if not sha and name.lower().endswith((".json", ".txt", ".model")):
+            sha = row.get("blobId")
+            if not isinstance(sha, str) or not re.fullmatch("[0-9a-f]{40}", sha):
+                continue
+        elif not isinstance(sha, str) or not re.fullmatch("[0-9a-f]{64}", sha):
+            continue
+        if type(size) is not int or not 0 < size <= 2**40:
+            continue
+        if name.lower() in seen:
+            raise ValueError("Conflicting repository paths.")
+        seen.add(name.lower())
+        files[name] = dict(file=name, size=size, sha256=sha)
+    groups = []
+    for name in sorted(files):
+        if not name.endswith(".gguf"):
+            continue
+        if re.search(r"-\d+-of-\d+\.gguf$", name):
+            if "-00001-of-" not in name:
+                continue
+            try:
+                names = split_names(name)
+            except ValueError:
+                continue
+            if not all(n in files for n in names):
+                continue
+        else:
+            names = [name]
+        groups.append((name, names))
+    data = sorted(k for k in files if not k.endswith(".gguf"))
+    if any(n.endswith((".safetensors", ".onnx")) for n in data):
+        groups.append(("Data only / External engine", data))
+    return [dict(repo=repo, revision=meta["sha"], label=label,
+                 files=[files[n] for n in names], size=sum(files[n]["size"] for n in names))
+            for label, names in groups if len(names) <= 512]
+
+
+def install_bundle(root, approved, progress, remember):
+    with LOCK:
+        plan = next((p for p in bundle_plans(approved["repo"]) if p == approved), None)
+        if not plan:
+            raise ValueError("Metadata changed. Check files again.")
+        folder = root
+        # Preserve the repository structure in a revision-specific directory.
+        prefix = ["Bundles", *plan["repo"].split("/"), plan["revision"]]
+        done = 0
+        for row in plan["files"]:
+            remote = row["file"]
+            dirs = prefix + remote.split("/")[:-1]
+            folder = root
+            for part in [""] + dirs:
+                folder = folder / part
+                folder.mkdir(exist_ok=True)
+                if portable.linked(folder.lstat()) or not folder.is_dir():
+                    raise ValueError("Invalid bundle directory.")
+            dest = folder / remote.split("/")[-1]
+            item = dict(row, revision=plan["revision"], path="Models/" + dest.relative_to(root).as_posix())
+            if os.path.lexists(dest):
+                if regular(dest) != row["size"]:
+                    raise ValueError("Existing bundle file differs.")
+                with dest.open("rb") as stream:
+                    verify_stream(stream, row["sha256"], row["size"])
+            else:
+                _transfer(folder.parent, item, lambda n: progress(done+n), plan["repo"],
+                          remote, folder.name, dest.name, row["sha256"])
+            if remote.endswith(".gguf"):
+                remember(item)
+            done += row["size"]
+            progress(done)
+        return done
+
+
+def verify_stream(stream, expected, size):
+    # Small Git metadata files use Git object IDs. Weights always require LFS SHA-256.
+    digest = hashlib.sha256() if len(expected) == 64 else hashlib.sha1(
+        f"blob {size}\0".encode(), usedforsecurity=False)
+    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        digest.update(chunk)
+    if digest.hexdigest() != expected:
+        raise ValueError("SHA-256 or Git object mismatch. Check the existing or partial file.")

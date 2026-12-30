@@ -131,3 +131,61 @@ class TransferTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "occupied"):
                 engine.start(self.root, "Chat/" + ssd.FILE, sock.getsockname()[1])
             start.assert_not_called()
+
+
+class BundleTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name) / "Models"
+        self.repo = "demo/weights"
+        self.names = [f"Q4/model-{i:05}-of-00003.gguf" for i in range(1, 4)]
+        self.payload = b"GGUFtest"
+        self.meta = dict(id=self.repo, sha="a"*40, siblings=[
+            dict(rfilename=n, size=8, lfs=dict(sha256=hashlib.sha256(self.payload).hexdigest()))
+            for n in self.names])
+        m = patch.object(ssd, "_metadata", return_value=self.meta)
+        m.start()
+        self.addCleanup(m.stop)
+
+    def test_split_transfer_and_retry(self):
+        plan, = ssd.bundle_plans(self.repo)
+        self.assertEqual(plan["size"], 24)
+        def get(url, offset):
+            self.assertIn("/Q4/model-", url)
+            reply = io.BytesIO(self.payload)
+            reply.status = 200
+            return reply
+        runtime = ssd.Runtime()
+        with patch.object(ssd, "fetch", side_effect=get) as fetch:
+            for _ in range(2):
+                self.assertEqual(ssd.install_bundle(self.root, plan, Mock(), runtime.remember), 24)
+            self.assertEqual(fetch.call_count, 3)
+        first = sorted(runtime.downloads)[0]
+        parts = ssd.launch_files(self.root, first)
+        self.assertEqual(len(parts), 3)
+        with self.assertRaises(ValueError):
+            ssd.launch_files(self.root, parts[1][0])
+        parts[1][1].write_bytes(b"GGUFbad!")
+        with self.assertRaises(ValueError):
+            ssd.install_bundle(self.root, plan, Mock(), runtime.remember)
+        parts[1][1].unlink()
+        with self.assertRaises(OSError):
+            ssd.launch_files(self.root, first)
+
+    def test_incomplete_or_changed(self):
+        plan, = ssd.bundle_plans(self.repo)
+        self.meta["siblings"].pop()
+        self.assertEqual(ssd.bundle_plans(self.repo), [])
+        with self.assertRaises(ValueError):
+            ssd.install_bundle(self.root, plan, Mock(), Mock())
+        self.assertFalse(self.root.exists())
+
+    def test_data_only(self):
+        self.meta["siblings"] = [dict(rfilename=n, size=8, lfs=dict(sha256="b"*64))
+                                 for n in ["../bad.onnx","unsafe.py","x.bin","unet/weights.safetensors",
+                                           "model.onnx","text/config.json","CON/data.json"]]
+        plan, = ssd.bundle_plans(self.repo)
+        self.assertEqual([x["file"] for x in plan["files"]],
+                         ["model.onnx","text/config.json","unet/weights.safetensors"])
+        self.assertNotIn(".gguf", plan["label"])

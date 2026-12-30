@@ -88,8 +88,12 @@ def dispatch(data):
     op = data["op"]
     if op == "starter_progress":
         return RECEIVED
-    if op in ("hub_search", "hub_files", "hub_install"):
+    if op in ("bundle_list", "bundle_install", "hub_search", "hub_files", "hub_install"):
         try:
+            if op == "bundle_list":
+                return ssd.bundle_plans(data["repo"])
+            if op == "bundle_install":
+                return ssd.install_bundle(ROOT / "Models", data["plan"], progress, ENGINE.remember)
             if op == "hub_search":
                 return ssd.hub_search(data["query"])
             if op == "hub_files":
