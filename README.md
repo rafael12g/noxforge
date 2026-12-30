@@ -4,7 +4,7 @@
 
 [Watch the 18-second overview · simulated data](https://rafael12g.github.io/noxforge/NoxForge-SSD.mp4)
 
-**An 18 GiB GGUF on an 8 GiB GPU?** [Try the RAM and VRAM calculator](https://rafael12g.github.io/noxforge/?lang=en#fit=18,16,8), adjust the three numbers and share your estimate. No installation or sign-in.
+**[Which GGUFs fit your PC?](https://rafael12g.github.io/noxforge/?lang=en)** Compare five example sizes before downloading a model, or select standalone GGUFs from your SSD. The browser uses names and sizes locally. Share a single estimate without filenames.
 
 **[Windows x64 preview ZIP](https://github.com/rafael12g/noxforge/releases/download/v0.2.4-preview.1/NoxForge-Windows-x64.zip)** · **[Try Drive Check in your browser](https://rafael12g.github.io/noxforge/?lang=en)** · **[Download source ZIP](https://github.com/rafael12g/noxforge/archive/refs/heads/main.zip)** · Development build · [SSD guide](PORTABLE.md) · [Français](README.fr.md) · [Roadmap](ROADMAP.md)
 
