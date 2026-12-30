@@ -178,6 +178,24 @@ class Runtime:
         self.closed = False
         self.alternatives = []
         self.approved = {}
+        self.downloads = {}
+
+    def remember(self, plan):
+        with self.lock:
+            self.downloads[plan["path"].removeprefix("Models/")] = plan["sha256"]
+        return plan
+
+    def verify_model(self, path, relative, expected):
+        pinned = self.downloads.get(relative)
+        if expected is not None:
+            if not isinstance(expected, str) or not re.fullmatch("[a-fA-F0-9]{64}", expected):
+                raise ValueError("Expected a complete SHA-256 digest.")
+            expected = expected.lower()
+            if pinned and pinned != expected:
+                raise ValueError("Digest differs from the verified download.")
+        expected = pinned or expected
+        if expected and self.fingerprint(path).hex() != expected:
+            raise ValueError("Model SHA-256 mismatch. Launch cancelled.")
 
     @staticmethod
     def fingerprint(binary):
@@ -232,7 +250,7 @@ class Runtime:
             raise ValueError("GPU layers must be an integer from 0 to 999.")
         return builds[runtime], [] if layers is None else ["-ngl", str(layers)]
 
-    def start(self, root, relative, port=8080, *, runtime=0, layers=None):
+    def start(self, root, relative, port=8080, *, runtime=0, layers=None, expected=None):
         with self.lock:
             if self.closed or not self.binary:
                 raise ValueError("Start gui.py with --llama-server PATH first.")
@@ -249,6 +267,7 @@ class Runtime:
                     probe.bind(("127.0.0.1", port))
                 except OSError:
                     raise ValueError("Port occupied. Existing server left untouched.") from None
+            self.verify_model(path, relative, expected)
             self.verify(binary)
             self.alias = "ssd-" + secrets.token_hex(8)
             self.child = subprocess.Popen([str(binary), "-m", str(path), "--host",
