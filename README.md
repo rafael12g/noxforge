@@ -22,7 +22,7 @@ Index eight formats including GGUF, Safetensors and ONNX on an external SSD. Com
 2. Open **Start-SSD.cmd** on Windows or run `python3 gui.py --portable` on macOS and Linux.
 3. Select **Try demo → Simulate drive move**. Spot one missing file, one size change and one addition in a fictional six-file library.
 
-**Library** shows files. **Models** lists IDs served by an already running local engine. Use **Launch & chat** for a trusted standalone GGUF. **Save locally** writes a plain-text SQLite snapshot to Workspace in portable mode. Standard launch keeps the original home-folder location.
+**Library** shows files. **Models** lists IDs served by an already running local engine. Use **Launch & chat** for a trusted standalone GGUF. **Save locally** offers an encrypted snapshot by default or a faster plaintext copy in Workspace in portable mode. Encryption slows saving and unlocking only. Keep the passphrase safe. JSON exports and previous plaintext copies remain readable. Standard launch keeps the original home-folder location.
 
 ### Run a model from the drive
 
