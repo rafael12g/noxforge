@@ -78,6 +78,8 @@ On Windows, each hardware adapter reported by DXGI shows dedicated video memory 
 
 ### Choose a GGUF with AutoFit
 
+**Run from SSD** ranks local files only. **Model Hub** estimates memory before download. After a scan, it checks the exact target path and size only. Renamed or moved files can appear absent. Select a matching local file to request a full publisher SHA-256 check at launch. A size conflict blocks the download. Selecting a file never starts a model or installs a runtime.
+
 In **Library → Run from SSD**, click **Select largest in RAM budget** to select the largest file within the estimated RAM budget. You can also choose any listed file to see its margin. **Launch & chat** remains a separate action.
 
 For the launcher's 2,048-token context, AutoFit compares available RAM against file size plus the greater of 2 GiB and 20% of file size. With 8 GiB available, a 5 GiB GGUF leaves an estimated 1 GiB margin. Actual cache and runtime requirements vary by architecture. File size predicts neither quality nor compatibility. If available RAM is unknown, selection stays manual.
