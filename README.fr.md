@@ -69,9 +69,11 @@ Sous Windows, chaque GPU matériel détecté par DXGI affiche séparément sa m�
 
 ### Choisir un GGUF avec AutoFit
 
-**Run from SSD** classe uniquement les fichiers locaux. **Model Hub** estime la mémoire avant téléchargement. Il compare le chemin de destination et la taille au dernier scan. Un fichier renommé ou déplacé peut donc sembler absent. **Sélectionner sur le SSD** prépare la vérification du SHA-256 fourni par le dépôt au lancement. Une taille différente bloque le téléchargement. La sélection seule ne démarre aucun modèle et n’installe aucun moteur.
+**Quel modèle choisir ?** filtre par nom, dossier et mémoire. Le mode léger préfère le plus petit fichier. Le guide distingue le SSD des résultats du dépôt filtrés par espace libre. Préparer une recherche reste local jusqu’au clic sur Search.
 
-Dans **Library → Run from SSD**, clique sur **Select largest in RAM budget** pour sélectionner le plus gros fichier qui respecte le budget estimé. Tu peux aussi choisir un autre fichier et lire sa marge. **Launch & chat** reste une action séparée.
+**Run from SSD** classe les fichiers locaux. **Model Hub** compare chemin et taille au dernier scan. Un fichier déplacé peut sembler absent. Une taille différente bloque le téléchargement. **Sélectionner sur le SSD** prépare le contrôle SHA-256 du dépôt au lancement, sans rien démarrer.
+
+Dans **Library → Run from SSD**, **Select largest in RAM budget** sélectionne le plus gros fichier adapté à la RAM estimée. Vérifie sa marge avant **Launch & chat**.
 
 Pour le contexte de 2 048 tokens du lanceur, AutoFit compare la RAM disponible au poids du fichier augmenté du plus grand de ces deux montants, 2 Gio ou 20 % du poids. Avec 8 Gio disponibles, un GGUF de 5 Gio laisse une marge estimée de 1 Gio. La consommation réelle dépend notamment du cache et de l’architecture. La taille ne prédit ni la qualité ni la compatibilité. Si la RAM disponible est inconnue, le choix reste manuel.
 

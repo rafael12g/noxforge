@@ -78,6 +78,8 @@ On Windows, each hardware adapter reported by DXGI shows dedicated video memory 
 
 ### Choose a GGUF with AutoFit
 
+**Model guide** uses filenames and folders to suggest chat, code, reasoning or lightweight GGUF files. It prefers the largest estimated RAM fit, then a hybrid trial. Lightweight picks the smallest eligible candidate. The second suggestion uses only the filtered repository you listed, excluding occupied targets and files larger than free disk space. Prepare search fills a sample query locally. Search contacts Hugging Face. Review the publisher, license and model card before downloading.
+
 **Run from SSD** ranks local files only. **Model Hub** estimates memory before download. After a scan, it checks the exact target path and size only. Renamed or moved files can appear absent. Select a matching local file to request a full publisher SHA-256 check at launch. A size conflict blocks the download. Selecting a file never starts a model or installs a runtime.
 
 In **Library → Run from SSD**, click **Select largest in RAM budget** to select the largest file within the estimated RAM budget. You can also choose any listed file to see its margin. **Launch & chat** remains a separate action.

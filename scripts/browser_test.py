@@ -53,13 +53,45 @@ with sync_playwright() as pw:
   else:
    route.abort()
  p.route('**/api',fake_hub)
- p.click('#hub summary')
+ p.select_option('#purpose','code')
+ p.click('#prepareSearch')
+ assert p.input_value('#hubQuery')=='Qwen2.5 Coder'
+ assert p.input_value('#hubGroup')=='Code'
+ assert not p.locator('#hubRepo option').count()
+ p.select_option('#purpose','chat')
+ p.click('#prepareSearch')
  p.fill('#hubQuery','demo')
  p.press('#hubQuery','Enter')
  p.click('#hubBrowse')
  p.wait_for_selector('#hubEstimate:has-text("AutoFit")')
  assert 'À télécharger' in p.inner_text('#hubPresence')
  shot('hub','#hub')
+ p.evaluate("""() => {
+  const file=(path,n)=>({path,format:'GGUF',group:'Chat',size:n*2**30});
+  const files=[file('Chat/Instruct.gguf',4),file('Chat/Coder.gguf',5),
+               file('Chat/Thinking.gguf',9),file('Chat/Small.gguf',1),
+               file('Chat/mmproj-Instruct.gguf',6)];
+  showDrive({files,ram:{available:10*2**30},gpus:[{name:'GPU',dedicated:4*2**30}],
+             free:9*2**30,total:50*2**30,skipped:0},false);
+ }""")
+ assert 'Instruct.gguf' in p.inner_text('#localAdvice')
+ assert 'chat-Q8.gguf' in p.inner_text('#remoteAdvice')
+ p.click('#pickRemote')
+ assert p.input_value('#hubFile')=='chat-Q8.gguf'
+ p.select_option('#purpose','light')
+ assert 'Small.gguf' in p.inner_text('#localAdvice')
+ assert 'chat-Q4.gguf' in p.inner_text('#remoteAdvice')
+ p.select_option('#purpose','reason')
+ assert 'Hybrid trial' in p.inner_text('#localAdvice')
+ p.evaluate("() => { $('gpuLayers').value='0'; $('gpuLayers').dispatchEvent(new Event('input')) }")
+ assert p.is_hidden('#pickLocal')
+ p.select_option('#purpose','code')
+ p.click('#pickLocal')
+ assert p.input_value('#weights')=='Chat/Coder.gguf'
+ p.select_option('#purpose','chat')
+ p.evaluate("() => {stock.free=1;updateGuide()}")
+ assert p.is_hidden('#pickRemote')
+ p.evaluate("() => { $('gpuLayers').value=''; }")
  p.fill('#hubMax','5')
  assert p.locator('#hubFile option').count()==1
  p.fill('#hubQuant','Q8')
@@ -158,7 +190,7 @@ with sync_playwright() as pw:
  p.select_option('#runtimeChoice','vulkan')
  assert p.evaluate("!('runtimes' in stock)")
  p.click('#sample')
- assert p.is_hidden('#ssdPanel')
+ assert p.is_hidden('#ssdPanel') and p.is_hidden('#advisor')
  p.wait_for_selector('#filelist tr')
  p.screenshot(path='dashboard.png',full_page=True)
  shot('drive','h1:visible')
