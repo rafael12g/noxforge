@@ -23,3 +23,30 @@ class StreamingTests(unittest.TestCase):
     def test_engine_error(self):
         with self.assertRaisesRegex(ValueError, "rejected"):
             list(decode_stream([b'data: {"error":"details"}'], True))
+
+
+class VisionTests(unittest.TestCase):
+    def test_wire_formats(self):
+        import gui
+        from unittest.mock import patch
+        encoded = "/9j/2Q=="
+        for engine in ("ollama", "llama.cpp", "vllm", "lmstudio"):
+            with patch.object(gui.nx, "models", return_value=["test"]), \
+                 patch.object(gui.nx, "v1_models", return_value=["test"]), \
+                 patch.object(gui.nx, "check"), patch.object(gui, "stream_reply") as send:
+                history = [dict(role="user", content="prior")]
+                gui.dispatch(dict(op="stream", engine=engine, model="test", history=history,
+                                  message="describe", image=encoded))
+                self.assertEqual(len(history), 1)
+                last = send.call_args.args[2][-1]
+                if engine == "ollama":
+                    self.assertEqual(last["images"], [encoded])
+                else:
+                    self.assertEqual(last["content"][1]["image_url"]["url"],
+                                     "data:image/jpeg;base64," + encoded)
+
+    def test_refuse_urls_invalid_and_oversize(self):
+        from gui import vision_turn
+        for data in ["https://example.org/a.jpg", "AAAA", "x"*300001, None, ""]:
+            with self.assertRaises(ValueError):
+                vision_turn("describe", data, True)

@@ -1,4 +1,5 @@
 """Loopback-only UI for NoxForge. Start with python gui.py."""
+import base64
 import http.client
 import json
 import secrets
@@ -84,6 +85,19 @@ def stream_reply(port, model, messages):
         conn.close()
 
 
+def vision_turn(message, image, v1):
+    if not isinstance(image, str) or not 0 < len(image) <= 300000:
+        raise ValueError("Invalid image size.")
+    raw = base64.b64decode(image, validate=True)
+    if not raw.startswith(b"\xff\xd8\xff") or not raw.endswith(b"\xff\xd9"):
+        raise ValueError("Expected JPEG data.")
+    if not v1:
+        return dict(role="user", content=message, images=[image])
+    return dict(role="user", content=[
+        dict(type="text", text=message),
+        dict(type="image_url", image_url=dict(url="data:image/jpeg;base64," + image))])
+
+
 def dispatch(data):
     op = data["op"]
     if op == "starter_progress":
@@ -115,7 +129,7 @@ def dispatch(data):
     if op == "ssd_run":
         try:
             return ENGINE.start(ROOT / "Models", data["path"], runtime=data.get("runtime", 0),
-                                layers=data.get("layers"), expected=data.get("expected"))
+                                layers=data.get("layers"), expected=data.get("expected"), projector=data.get("projector"))
         except OSError as exc:
             raise ValueError("Cannot open model or launch llama-server. Check paths and permissions.") from exc
     if op == "ssd_stop":
@@ -160,7 +174,9 @@ def dispatch(data):
         if not isinstance(message, str) or not message.strip():
             raise ValueError("Empty message")
         if op == "stream":
-            return stream_reply(port, model, turns + [dict(role="user", content=message)])
+            turn = (vision_turn(message, data["image"], bool(port)) if "image" in data
+                    else dict(role="user", content=message))
+            return stream_reply(port, model, turns + [turn])
         if port:
             return nx.v1_answer(port, model, turns, message)
         return nx.ask(model, turns, message, {})["message"]["content"]

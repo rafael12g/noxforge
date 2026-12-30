@@ -49,14 +49,14 @@
 <label>Free space · Espace libre (GB) <input type="number" id="packGB" min="0" step="any" value="128" style="width:100px"></label>
 <p id="packSummary"></p><div id="packRows"></div>
 <p class="sub">Approximate weights only. Plan kept in this tab. Aucun transfert, prévois une marge pour le moteur et les autres fichiers.</p></details>
-<p class="sub">Text only · Texte uniquement. Estimated sizes · Noms déjà présents exclus. Online check reads file metadata only. Download requires confirmation.</p>
+<p class="sub">Projector excluded · Hors projecteur. Estimated sizes · Noms déjà présents exclus. Online check reads file metadata only. Download requires confirmation.</p>
 <p><strong style="color:var(--mint)">Model Hub · À télécharger</strong></p>
 <p id="remoteAdvice"></p><button id="pickRemote" hidden>Review · Examiner</button>
 <button id="prepareSearch">Prepare search · Préparer la recherche</button>
 </div></section>
 <details class="panel" id="atlasPanel">
 <summary style="cursor:pointer;color:var(--mint);font-size:18px">Atlas · Vision, audio, image, vidéo, texte et grands modèles</summary>
-<p class="sub">Offline index · Dépôts publics et variantes. Vérifie la source et la licence. Certaines versions dépassent 250B. Seul le chat texte GGUF avec moteur compatible est intégré.</p>
+<p class="sub">Offline index · Dépôts publics et variantes. Vérifie la source et la licence. Certaines versions dépassent 250B. Chat texte et image selon le moteur et le modèle.</p>
 <div class="controls"><select id="atlasFamily" aria-label="Atlas family"></select>
 <label><input type="checkbox" id="publisherOnly"> Original publishers · Éditeurs des quatre familles</label>
 <button id="familyGuide" hidden>GGUF de la famille · AutoFit</button></div>
@@ -113,6 +113,9 @@ At 2,048 tokens we allow the file size plus the larger of 2 GiB and 20% of file 
 <input id="gpuLayers" type="number" min="0" max="999" step="1" placeholder="Default" style="width:100px">
 </div>
 <p class="sub" id="engineHint"></p>
+<details class="sub"><summary>Vision · Projecteur facultatif</summary>
+<p>Choose the matching mmproj GGUF for a vision model. Additional memory required. Vérifie la compatibilité avec le modèle. Sélection réinitialisée au changement de modèle.</p>
+<select id="projector" aria-label="Vision projector" style="width:100%"><option value="">Text only · Texte seul</option></select></details>
 <div class="controls"><select id="weights" aria-label="GGUF model" style="max-width:100%;min-width:0;flex:1"></select>
 <button class="accent" id="launch">Launch &amp; chat</button></div>
 <details class="sub"><summary>Verify GGUF before launch · SHA-256</summary>
@@ -159,6 +162,9 @@ At 2,048 tokens we allow the file size plus the larger of 2 GiB and 20% of file 
 <div class="panel"><div class="controls"><select id="engine" aria-label="Engine"><option value="ollama">Ollama</option><option>llama.cpp</option><option value="lmstudio">LM Studio</option><option>vllm</option></select><button id="refresh">Refresh models</button></div><div id="models"></div></div></section>
 <section id="chat" hidden><div class="row title"><div><h1>Local chat</h1><p id="current">Select a model to begin</p></div><div class="controls"><button id="choose">Choose model</button><button id="clear">New chat</button></div></div>
 <div class="panel"><div class="row" style="margin-bottom:18px"><select id="sessions" aria-label="Session chats" style="max-width:100%"></select><div class="controls"><button id="store">Save locally</button><button id="save">Export chat</button><button id="erase">Close chat</button></div></div><div id="turns"></div><textarea id="message" placeholder="Ask your local model…" aria-label="Message"></textarea>
+<details id="visionBox" class="sub"><summary>Vision · Joindre une image</summary>
+<div class="controls"><input type="file" id="photo" aria-label="Image" style="max-width:100%" accept="image/jpeg,image/png,image/webp"><button id="removeImage">Remove · Retirer</button></div>
+<p>JPEG, PNG, WebP ≤ 8 MiB. Requires a vision model. Resized JPEG sent once to the local engine. Image limitée à ce tour, exclue des sauvegardes. Les réponses restent dans le chat.</p></details>
 <div class="row"><input type="file" id="file" aria-label="Attach UTF-8 text"><button id="stop" hidden>■ Stop</button><button class="accent" id="send">Send ↑</button></div><p class="sub">Enter sends · Shift+Enter for a new line. Unsaved chats clear on refresh. UTF-8 text up to 16 KiB. Your local server receives the conversation and attached text on each turn.</p></div></section><section id="system" hidden><div class="title"><h1>This computer</h1><p>Local hardware and installation checks. No model server required.</p></div><div class="cards" id="specs"></div><div class="panel"><h2>Reading these results</h2><p class="sub">RAM is system capacity, not free memory or VRAM. A detected GPU may not be used by your engine. Unknown means the operating system did not return usable details.</p></div></section>
 <section id="saved" hidden><div class="title"><h1>Saved chats</h1><p>Manual snapshots on this device. Resuming opens a separate copy. Save again to keep new messages.</p></div><div class="panel" id="archiveList"></div></section></main>
 <dialog id="protection" aria-labelledby="protectTitle">
@@ -400,7 +406,7 @@ function menu(){
 function openChat(c){
  active=c;selected=c?{engine:c.engine,model:c.model}:null;
  historyTurns=c?c.turns:[];
- $('turns').replaceChildren();$('file').value=$('message').value='';
+ $('turns').replaceChildren();$('photo').value=$('file').value=$('message').value='';
  $('current').textContent=c?c.engine+' · '+c.model:'Select a model to begin';
  for(const t of historyTurns)bubble(t.role,t.content);
  menu();page('chat');
@@ -445,10 +451,30 @@ async function readReply(payload,signal,onText){
  }
 }
 menu();
+async function visionJPEG(file){
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024)
+  throw Error('Choose a JPEG, PNG or WebP up to 8 MiB.');
+ const img=await createImageBitmap(file).catch(()=>{throw Error('Cannot read this image.')});
+ try{
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  for(const side of [1024,768,512]){
+   const scale=Math.min(1,side/Math.max(img.width,img.height));
+   canvas.width=Math.max(1,Math.round(img.width*scale));
+   canvas.height=Math.max(1,Math.round(img.height*scale));
+   ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   const jpeg=canvas.toDataURL('image/jpeg',0.82).split(',')[1];
+   if(jpeg&&jpeg.length<=300000)return jpeg;
+  }
+  throw Error('Image too large after compression.');
+ }finally{img.close()}
+}
+$('removeImage').onclick=()=>$('photo').value='';
 $('send').onclick=()=>task(async()=>{
  if(!selected)throw Error('Choose a model first.');
  const question=$('message').value.trim();
  if(!question)throw Error('Enter a message.');
+ const session=active,photo=$('photo').files[0];
  let message=question;
  const file=$('file').files[0];
  if(file){
@@ -457,20 +483,23 @@ $('send').onclick=()=>task(async()=>{
  if(doc.includes('\0'))throw Error('Attach a text file.');
  message='Document:\n'+doc+'\nQuestion:\n'+message;
  }
+ const image=photo?await visionJPEG(photo):undefined;
+ if(active!==session||photo!==$('photo').files[0])throw Error('Selection changed. Please retry.');
+ const transcript=image?'[Image · not saved] '+message:message;
  controller=new AbortController();
- const controls=['message','file','sessions','erase','store','save','send','clear','choose'];
+ const controls=['photo','removeImage','message','file','sessions','erase','store','save','send','clear','choose'];
  controls.forEach(k=>$(k).disabled=true);
  $('send').hidden=true;$('stop').hidden=false;
  $('notice').textContent='Waiting for the local model…';
- const q=bubble('user',message),answer=bubble('assistant','');
+ const q=bubble('user',transcript),answer=bubble('assistant','');
  try{
-  await readReply({...selected,op:'stream',history:historyTurns,message},controller.signal,chunk=>{
+  await readReply({...selected,op:'stream',history:historyTurns,message,image},controller.signal,chunk=>{
    $('notice').textContent='';answer.appendData(chunk);
    $('turns').scrollTop=$('turns').scrollHeight;
   });
-  historyTurns.push({role:'user',content:message},{role:'assistant',content:answer.data});
+  historyTurns.push({role:'user',content:transcript},{role:'assistant',content:answer.data});
   active.title ||= question.slice(0,42);
-  $('message').value=$('file').value='';
+  $('message').value=$('photo').value=$('file').value='';
  }catch(e){
   q.parentNode.remove();answer.parentNode.remove();
   throw Error(controller.signal.aborted?'Stopped. Your draft is ready to retry.':e.message);
@@ -635,14 +664,15 @@ $('launch').onclick=()=>ssdTask(async status=>{
  const field=$('gpuLayers');
  if(!field.reportValidity())return;
  const layers=field.value===''?null:field.valueAsNumber;
- const binary=$('runtimeChoice').value;
- if(!path||!binary||!confirm('Start '+binary+' · GPU layers: '+(layers??'default')+' on 127.0.0.1:8080 with 2048 tokens?\nModels/'+path))return;
+ const binary=$('runtimeChoice').value,projector=$('projector').value||null;
+ if(projector&&projectorModel!==path)throw Error('Select the projector again for this model.');
+ if(!path||!binary||!confirm('Start '+binary+' · GPU layers: '+(layers??'default')+' on 127.0.0.1:8080 with 2048 tokens?\nModels/'+path+(projector?'\nVision: '+projector:'')))return;
  const manual=$('expectedHash').value.trim().toLowerCase(),publisher=hubDigests.get(path);
  if(manual&&publisher&&manual!==publisher)throw Error('SHA-256 differs from Model Hub. Review the selected file and expected hash.');
  const expected=manual||publisher||null;
  if(expected&&!/^[a-f0-9]{64}$/i.test(expected))throw Error('Expected 64 hexadecimal characters.');
  status.textContent='Checking and loading weights…';
- const model=await api({op:'ssd_run',path,runtime,layers,expected});
+ const model=await api({op:'ssd_run',path,runtime,layers,expected,projector});
  status.textContent='Running · '+path;
  selected={engine:'llama.cpp',model};reset();
 });
@@ -816,7 +846,9 @@ function showDrive(data,demo){
  $('ssdPanel').hidden=demo;
  if(!data.launcher)$('gpuLayers').value='';
  $('atlasPanel').hidden=demo;
- const grouped=combineSplits(demo?[]:data.files);
+ const isProjector=f=>f.format==='GGUF'&&/(^|\/)([a-f0-9]{12}-)?(mmproj|projector)([-_.]|$)/i.test(f.path);
+ $('projector').replaceChildren(new Option('Text only · Texte seul',''),...data.files.filter(isProjector).map(f=>new Option(f.path,f.path)));
+ const grouped=combineSplits(demo?[]:data.files.filter(f=>!isProjector(f)));
  setupAutoFit(grouped.plain,data.ram?.available,demo?[]:data.gpus,!!data.launcher);
  if(grouped.incomplete)$('fitSummary').textContent+=' · Incomplete GGUF sets excluded: '+grouped.incomplete;
  $('halt').hidden=!data.launcher;
@@ -2077,6 +2109,10 @@ const atlas=[
 ["visual-question-answering","mradermacher/Xiaomi-OCR-0-GGUF"],
 ["visual-question-answering","prithivMLmods/OpenMed-SynthVision-MedVL-AIO-GGUF"]
 ];
+let projectorModel='';
+for(const id of ['fitPick','hybridPick'])$(id).addEventListener('click',()=>{$('projector').value=''});
+$('weights').addEventListener('change',()=>{$('projector').value=''});
+$('projector').onchange=()=>{projectorModel=$('weights').value};
 const atlasTask=$('atlasTask'),atlasRepo=$('atlasRepo'),atlasPlan=$('atlasPlan');
 let bundles=[],atlasVersion=0;
 function resetAtlas(){

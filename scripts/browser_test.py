@@ -80,9 +80,11 @@ with sync_playwright() as pw:
  p.evaluate("""() => {
    const files=[1,2,3].map(i=>({path:'Chat/m-0000'+i+'-of-00003.gguf',group:'Chat',format:'GGUF',size:1024}));
    if(combineSplits(files.slice(1)).incomplete!==1)throw Error('missing part');
+   files.push({path:'Vision/mmproj-test.gguf',size:128,format:'GGUF',group:'Vision'});
    showDrive({files,ram:{available:8*2**30},free:10000,total:20000,skipped:0},false);
  }""")
  assert p.locator('#weights option').count()==1
+ assert p.locator('#projector option').count()==2
  assert '3 GGUF shards' in p.inner_text('#fitDetail')
  calls=[]
  def fake_hub(route):
@@ -352,10 +354,19 @@ with sync_playwright() as pw:
  p.click('#models button')
  p.set_viewport_size({'width':1380,'height':920})
  p.fill('#message','test')
+ p.click('#visionBox summary')
+ p.set_input_files('#photo',dict(name='broken.png',mimeType='image/png',buffer=b'bad'))
+ p.click('#send')
+ p.wait_for_selector('#notice:has-text("Cannot read this image")')
+ image=p.locator('#send').screenshot()
+ p.set_input_files('#photo',dict(name='private.png',mimeType='image/png',buffer=image))
  p.set_input_files('#file','README.md')
  p.click('#send')
  p.wait_for_selector('article:nth-child(2):has-text("reply")')
  assert 'NoxForge' in mock.calls[-1]['messages'][0]['content']
+ jpeg=mock.calls[-1]['messages'][0]['images'][0]
+ assert jpeg.startswith('/9j/') and not p.input_value('#photo')
+ assert jpeg not in p.evaluate("JSON.stringify(historyTurns)")
  p.fill("#message","stop-test")
  p.press("#message","Enter")
  p.wait_for_selector("article:has-text('partial')")
@@ -369,6 +380,7 @@ with sync_playwright() as pw:
  assert p.locator("article").count()==2
  p.on("dialog",lambda d:d.accept())
  with p.expect_download() as chat:p.click("#save")
+ assert jpeg not in chat.value.path().read_text(encoding="utf-8")
  assert chat.value.suggested_filename=="noxforge-chat.json"
  p.click("#store")
  p.select_option('#protectMode','plain')

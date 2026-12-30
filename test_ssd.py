@@ -121,6 +121,22 @@ class TransferTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 engine.launch_args(1, layers)
 
+    def test_vision_projector(self):
+        engine = ssd.Runtime()
+        engine.binary = Path("llama-server")
+        self.dest.write_bytes(b"GGUFdata")
+        projector = self.root / "mmproj-test.gguf"
+        projector.write_bytes(b"GGUFprojector")
+        with patch.object(engine, "verify"), patch.object(ssd.subprocess, "Popen",
+                side_effect=OSError("stop before execution")) as proc:
+            for name in ("../mmproj-test.gguf", "Chat/" + ssd.FILE, "mmproj-x.txt"):
+                with self.assertRaises(ValueError):
+                    engine.start(self.root, "Chat/" + ssd.FILE, 0, projector=name)
+            proc.assert_not_called()
+            with self.assertRaisesRegex(OSError, "stop before execution"):
+                engine.start(self.root, "Chat/" + ssd.FILE, 0, projector=projector.name)
+            self.assertEqual(proc.call_args.args[0][-2:], ["--mmproj", str(projector.resolve())])
+
     def test_port_in_use(self):
         engine = ssd.Runtime()
         engine.binary = Path("llama-server")
