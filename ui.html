@@ -38,10 +38,18 @@
 <strong style="color:var(--mint)">SSD · Local</strong>
 <p id="localAdvice"></p><button id="pickLocal" hidden>Select · Sélectionner</button>
 <p><strong style="color:var(--mint)">Offline catalog · Catalogue intégré</strong></p>
+<div class="controls"><input type="search" id="catalogQuery" placeholder="Gemma, Qwen, LFM…" aria-label="Filter offline catalog" style="min-width:0;flex:1">
+<label><input type="checkbox" id="browseAll"> All models · Tout le catalogue</label></div>
+<p class="sub" id="catalogCount"></p>
 <select id="offlineList" aria-label="Offline GGUF candidates" style="width:100%;min-width:0"></select>
 <p id="offlineInfo"></p>
 <button id="offlineReview">Check on Hugging Face · Vérifier en ligne</button>
-<p class="sub">Estimated sizes · Noms déjà présents exclus. Online check reads file metadata only. Download requires confirmation.</p>
+<button id="addPack">+ Travel Pack</button>
+<details id="packPanel"><summary>Travel Pack · Planifier un SSD</summary>
+<label>Free space · Espace libre (GB) <input type="number" id="packGB" min="0" step="any" value="128" style="width:100px"></label>
+<p id="packSummary"></p><div id="packRows"></div>
+<p class="sub">Approximate weights only. Plan kept in this tab. Aucun transfert, prévois une marge pour le moteur et les autres fichiers.</p></details>
+<p class="sub">Text only · Texte uniquement. Estimated sizes · Noms déjà présents exclus. Online check reads file metadata only. Download requires confirmation.</p>
 <p><strong style="color:var(--mint)">Model Hub · À télécharger</strong></p>
 <p id="remoteAdvice"></p><button id="pickRemote" hidden>Review · Examiner</button>
 <button id="prepareSearch">Prepare search · Préparer la recherche</button>
@@ -827,6 +835,40 @@ function showDrive(data,demo){
 }
 // Rounded decimal MB from the linked repository listings. Live Hub plans remain authoritative.
 const builtins=[
+ ["chat","unsloth/Qwen3.8-27B-GGUF",16600,"Qwen3.8-27B-UD-Q4_K_M.gguf"],
+ ["chat","unsloth/Qwen3.6-35B-A3B-GGUF",22100,"Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"],
+ ["chat","unsloth/Qwen3.6-27B-GGUF",16800,"Qwen3.6-27B-Q4_K_M.gguf"],
+ ["chat","unsloth/Qwen3.5-9B-GGUF",5680,"Qwen3.5-9B-Q4_K_M.gguf"],
+ ["chat","unsloth/Qwen3.5-4B-GGUF",2740,"Qwen3.5-4B-Q4_K_M.gguf"],
+ ["chat","unsloth/Qwen3.5-2B-GGUF",1280,"Qwen3.5-2B-Q4_K_M.gguf"],
+ ["chat","unsloth/Qwen3.5-0.8B-GGUF",533,"Qwen3.5-0.8B-Q4_K_M.gguf"],
+ ["chat","unsloth/gemma-4-12b-it-GGUF",7120,"gemma-4-12b-it-Q4_K_M.gguf"],
+ ["chat","unsloth/gemma-4-26B-A4B-it-GGUF",16900,"gemma-4-26B-A4B-it-UD-Q4_K_M.gguf"],
+ ["chat","unsloth/gemma-4-31B-it-GGUF",18300,"gemma-4-31B-it-Q4_K_M.gguf"],
+ ["chat","unsloth/gemma-4-E4B-it-GGUF",4980,"gemma-4-E4B-it-Q4_K_M.gguf"],
+ ["chat","unsloth/gemma-4-E2B-it-GGUF",3110,"gemma-4-E2B-it-Q4_K_M.gguf"],
+ ["chat","unsloth/Qwen3-14B-GGUF",9000,"Qwen3-14B-Q4_K_M.gguf"],
+ ["chat","unsloth/Qwen3-32B-GGUF",19800,"Qwen3-32B-Q4_K_M.gguf"],
+ ["chat","unsloth/Ministral-3-8B-Instruct-2512-GGUF",5200,"Ministral-3-8B-Instruct-2512-Q4_K_M.gguf"],
+ ["chat","unsloth/Ministral-3-3B-Instruct-2512-GGUF",2150,"Ministral-3-3B-Instruct-2512-Q4_K_M.gguf"],
+ ["chat","unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF",14300,"Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf"],
+ ["chat","LiquidAI/LFM3-1.7B-GGUF",1100,"LFM3-1.7B-Q4_K_M.gguf"],
+ ["chat","LiquidAI/LFM2.5-1.2B-Instruct-GGUF",731,"LFM2.5-1.2B-Instruct-Q4_K_M.gguf"],
+ ["chat","unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF",18600,"Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf"],
+ ["chat","unsloth/Qwen3-4B-Instruct-2507-GGUF",2500,"Qwen3-4B-Instruct-2507-Q4_K_M.gguf"],
+ ["code","unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",18600,"Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf"],
+ ["code","unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF",14300,"Devstral-Small-2-24B-Instruct-2512-Q4_K_M.gguf"],
+ ["code","unsloth/Qwen3-Coder-Next-GGUF",48500,"Qwen3-Coder-Next-Q4_K_M.gguf"],
+ ["code","unsloth/GLM-4.7-Flash-GGUF",18300,"GLM-4.7-Flash-Q4_K_M.gguf"],
+ ["reason","unsloth/Ministral-3-14B-Reasoning-2512-GGUF",8240,"Ministral-3-14B-Reasoning-2512-Q4_K_M.gguf"],
+ ["reason","unsloth/Qwen3-4B-Thinking-2507-GGUF",2500,"Qwen3-4B-Thinking-2507-Q4_K_M.gguf"],
+ ["reason","unsloth/gpt-oss-20b-GGUF",11600,"gpt-oss-20b-Q4_K_M.gguf"],
+ ["reason","unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF",5030,"DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf"],
+ ["reason","unsloth/Phi-4-reasoning-plus-GGUF",9050,"Phi-4-reasoning-plus-Q4_K_M.gguf"],
+ ["reason","unsloth/Nemotron-3-Nano-30B-A3B-GGUF",24600,"Nemotron-3-Nano-30B-A3B-Q4_K_M.gguf"],
+ ["reason","unsloth/Ministral-3-8B-Reasoning-2512-GGUF",5200,"Ministral-3-8B-Reasoning-2512-Q4_K_M.gguf"],
+ ["reason","unsloth/Qwen3-30B-A3B-Thinking-2507-GGUF",18600,"Qwen3-30B-A3B-Thinking-2507-Q4_K_M.gguf"],
+ ["reason","LiquidAI/LFM2.5-1.2B-Thinking-GGUF",731,"LFM2.5-1.2B-Thinking-Q4_K_M.gguf"],
  ['chat','Qwen/Qwen2.5-0.5B-Instruct-GGUF',491],
  ['chat','Qwen/Qwen2.5-1.5B-Instruct-GGUF',1120],
  ['chat','Qwen/Qwen2.5-3B-Instruct-GGUF',2100],
@@ -835,9 +877,9 @@ const builtins=[
  ['code','Qwen/Qwen2.5-Coder-7B-Instruct-GGUF',4680],
  ['reason','bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF',1120],
  ['reason','bartowski/DeepSeek-R1-Distill-Qwen-7B-GGUF',4680]
-].map(([mode,repo,mb])=>{
+].map(([mode,repo,mb,filename])=>{
  const name=repo.split('/')[1].replace(/-GGUF$/,'')+'-Q4_K_M.gguf';
- return {mode,repo,path:repo.startsWith('Qwen/')?name.toLowerCase():name,format:'GGUF',size:mb*1e6};
+ return {mode,repo,path:filename||(repo.startsWith('Qwen/')?name.toLowerCase():name),format:'GGUF',size:mb*1e6};
 });
 function offlineOptions(mode,files,free,ram,budget){
  const names=new Set(files.map(f=>f.path.split('/').pop().replace(/^[a-f0-9]{12}-/i,'').toLowerCase()));
@@ -846,10 +888,39 @@ function offlineOptions(mode,files,free,ram,budget){
  const ranked=rankGGUF(choices.filter(f=>f.margin!==null&&f.margin>=-Math.min(budget,f.size)),budget);
  return mode==='light'?ranked.sort((a,b)=>a.size-b.size):ranked;
 }
+const pack=new Map();
+function renderPack(){
+ const total=[...pack.values()].reduce((sum,f)=>sum+f.size,0);
+ const target=$('packGB').valueAsNumber;
+ const delta=Math.round(target*1e9)-total;
+ $('packSummary').textContent=pack.size+' · ≈ '+(total/1e9).toFixed(3)+' GB · '+
+  (!Number.isFinite(target)||target<0?'Enter free space in GB':
+   (Math.abs(delta)/1e9).toFixed(3)+(delta<0?' GB over · en trop':' GB left · libres'));
+ $('packSummary').style.color=delta<0?'#ffaabd':'var(--mint)';
+ $('packRows').replaceChildren();
+ for(const f of pack.values()){
+  const row=document.createElement('p'),remove=document.createElement('button');
+  remove.textContent='Remove · Retirer';
+  remove.onclick=()=>{pack.delete(f.repo);renderPack()};
+  row.append(f.path+' · '+(f.size/1e9).toFixed(3)+' GB ',remove);
+  $('packRows').append(row);
+ }
+ $('addPack').disabled=!$('offlineList').value||pack.has($('offlineList').value);
+}
+$('packGB').oninput=renderPack;
+$('addPack').onclick=()=>{
+ const f=builtins.find(f=>f.repo===$('offlineList').value);
+ if(!f)return;
+ pack.set(f.repo,f);$('packPanel').open=true;renderPack();
+};
+$('catalogQuery').oninput=$('browseAll').onchange=updateGuide;
 function renderOffline(mode,budget){
  const list=$('offlineList'),before=list.value;
- const options=offlineOptions(mode,stock.files,stock.free,hubRam,budget);
- list.replaceChildren(...options.map(f=>new Option(f.repo+' · Q4_K_M',f.repo)));
+ const all=$('browseAll').checked,query=$('catalogQuery').value.trim().toLowerCase();
+ const pool=all?autoFit(builtins,hubRam).choices:offlineOptions(mode,stock.files,stock.free,hubRam,budget);
+ const options=pool.filter(f=>f.repo.toLowerCase().includes(query));
+ $('catalogCount').textContent=options.length+' / '+builtins.length+(all?' · All uses and sizes · Hors budget inclus':' · Estimated fits · Selon les ressources disponibles');
+ list.replaceChildren(...options.map(f=>new Option(f.path+' · '+(f.size/1e9).toFixed(2)+' GB',f.repo)));
  list.disabled=$('offlineReview').disabled=!options.length;
  if(options.some(f=>f.repo===before)&&list.dataset.mode===mode)list.value=before;
  list.dataset.mode=mode;
@@ -857,10 +928,18 @@ function renderOffline(mode,budget){
  list.onchange=()=>{
   const f=selected();
   const gib=n=>(n/2**30).toFixed(2)+' GiB';
-  $('offlineInfo').textContent=f?'≈ '+gib(f.size)+' · '+(f.margin>=0?'RAM margin · Marge '+gib(f.margin):
-   'Hybrid trial · GPU ≥ '+gib(-f.margin))+' · '+gib(stock.free-f.size)+' free after download':
-   !Number.isSafeInteger(hubRam)?'Available RAM unknown · RAM disponible inconnue.':
-   'No additional match · Aucun autre candidat selon les noms locaux, la mémoire et le disque.';
+  renderPack();
+  if(!f){
+   $('offlineInfo').textContent=query?'No match · Aucun résultat':
+    !Number.isSafeInteger(hubRam)?'RAM unknown · Essaie Tout le catalogue.':'No other fit · Essaie Tout le catalogue.';
+   return;
+  }
+  const found=stock.files.some(item=>item.path.split('/').pop().replace(/^[a-f0-9]{12}-/i,'').toLowerCase()===f.path.toLowerCase());
+  const memory=f.margin===null?'RAM unknown':f.margin>=0?'RAM margin · Marge '+gib(f.margin):
+   -f.margin<=Math.min(budget,f.size)?'Hybrid trial · GPU ≥ '+gib(-f.margin):'Over memory budget · Mémoire insuffisante estimée';
+  $('offlineInfo').textContent=f.repo+' · '+f.mode+' · '+memory+' · '+
+   (found?'Local name match · Nom déjà présent':stock.free<f.size?'Disk short · Manque '+gib(f.size-stock.free):gib(stock.free-f.size)+' free after download');
+  $('offlineReview').disabled=found||stock.free<f.size;
  };
  list.onchange();
  $('offlineReview').onclick=()=>{
