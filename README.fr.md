@@ -77,6 +77,14 @@ Pour le contexte de 2 048 tokens du lanceur, AutoFit compare la RAM disponible a
 
 [Runtime Manager](PORTABLE.md#runtime-manager) permet de choisir une version vérifiée ou autorisée au démarrage et le nombre de couches GPU.
 
+## Tester la bibliothèque entre amis
+
+Depuis les sources de cette version, avec Python 3.10 ou plus, lance `py -3 gui.py --portable` sous Windows ou `python3 gui.py --portable` sous Linux. Garde le terminal ouvert. Aucun modèle n’est nécessaire pour ouvrir l’interface.
+
+1. Dans Library, clique sur Rescan puis ouvre **Tester la bibliothèque**. Le formulaire est masqué dans la démo.
+2. Compare la liste au contenu de Models. Si tu as un SSD, tu peux aussi le déplacer après avoir arrêté NoxForge avec Ctrl+C et éjecté le disque. Relance la même copie sur le deuxième PC. Laisse les étapes non réalisées sur « Non testé ».
+3. Relis le bilan et clique sur **Télécharger le bilan**. Envoie uniquement `NoxForge-feedback.txt` à la personne qui organise le test. Le fichier reprend tes réponses, sans noms de modèles ni chemins. L’export d’inventaire JSON est distinct et contient des noms de fichiers.
+
 ## Test facultatif en ligne de commande · quatre ou huit threads ?
 
 NoxForge te permet de tester plusieurs réglages sur ton PC et de vérifier si le même réglage reste en tête quand tu inverses l’ordre des essais. Tu peux aussi discuter avec un modèle local et lui joindre un fichier texte.
