@@ -3,6 +3,9 @@ import json
 import os
 import platform
 import sqlite3
+import stat
+
+import portable
 import subprocess
 from contextlib import closing
 from pathlib import Path
@@ -75,7 +78,22 @@ def validate(chat):
     return chat
 
 
+def check_storage():
+    # Recheck on each operation, including after moving a portable library.
+    for suffix in (None, "", "-journal", "-wal", "-shm"):
+        path = DATABASE.parent if suffix is None else DATABASE.with_name(DATABASE.name + suffix)
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            continue
+        valid = stat.S_ISDIR(info.st_mode) if suffix is None else (
+            stat.S_ISREG(info.st_mode) and info.st_nlink == 1)
+        if portable.linked(info) or not valid:
+            raise ValueError("Use a regular private snapshot directory and files.")
+
+
 def archive(data):
+    check_storage()
     op = data["op"]
     if op == "archives" and not DATABASE.exists():
         return []
@@ -84,7 +102,15 @@ def archive(data):
     elif op != "archives" and type(data.get("id")) is not int:
         raise ValueError("Invalid snapshot ID")
     DATABASE.parent.mkdir(mode=0o700, exist_ok=True)
+    try:
+        fd = os.open(DATABASE, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError:
+        pass
+    else:
+        os.close(fd)
+    check_storage()
     with closing(sqlite3.connect(DATABASE)) as db, db:
+        db.execute("PRAGMA trusted_schema=OFF")
         db.execute("PRAGMA secure_delete=ON")
         db.execute("CREATE TABLE IF NOT EXISTS chats(id INTEGER PRIMARY KEY AUTOINCREMENT, "
                    "created TEXT DEFAULT CURRENT_TIMESTAMP, title TEXT, content TEXT)")
