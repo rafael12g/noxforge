@@ -41,15 +41,17 @@
 <a id="hubCard" target="_blank" rel="noopener noreferrer" hidden>Model card ↗</a></div>
 <select id="hubFile" aria-label="GGUF file" style="width:100%;margin-top:12px"></select>
 <p class="sub" id="hubEstimate" style="overflow-wrap:anywhere"></p>
+<p id="hubPresence" role="status" style="overflow-wrap:anywhere;color:var(--mint)"></p>
+<button id="useLocal" hidden>Select local file · Sélectionner sur le SSD</button>
 <button id="hubGet" disabled>Review download</button>
 <p id="hubStatus" role="status" style="overflow-wrap:anywhere"></p></details>
 <div class="panel" id="ssdPanel">
 <div class="row"><h2>Run from SSD</h2><div class="controls">
 <button id="starter">Get Qwen2.5 0.5B · 491 MB</button>
 <button id="halt" hidden>Stop SSD server</button></div></div>
-<div class="row"><strong>AutoFit · RAM &amp; hybrid</strong><button id="fitPick" hidden>Select largest in RAM budget</button></div>
+<div class="row"><strong>AutoFit · Local GGUF only · Sur le SSD</strong><button id="fitPick" hidden>Select largest in RAM budget</button></div>
 <p class="sub" id="fitSummary" style="overflow-wrap:anywhere"></p>
-<p class="sub">GGUF order · RAM first, then hybrid trials (largest files first), then smallest RAM shortfall, then unrated. Size does not predict quality or speed.</p>
+<p class="sub">Only files from the last scan. For downloads, open Model Hub above. GGUF order · RAM first, then hybrid trials (largest files first), then smallest RAM shortfall, then unrated. Size does not predict quality or speed.</p>
 <details class="sub"><summary>How the estimate works</summary>
 At 2,048 tokens we allow the file size plus the larger of 2 GiB and 20% of file size for cache and runtime overhead. For a hybrid trial we reserve the larger of 1 GiB and 20% of one GPU's dedicated capacity. The remaining VRAM is a hypothetical weight budget, not measured free space. Shared memory is excluded. It cannot verify model type, quality, actual cache size or GPU offload. Only launch trusted chat models.</details>
 <button id="hybridPick" hidden>Select largest hybrid candidate</button>
@@ -590,7 +592,9 @@ $('launch').onclick=()=>ssdTask(async status=>{
  const layers=field.value===''?null:field.valueAsNumber;
  const binary=$('runtimeChoice').value;
  if(!path||!binary||!confirm('Start '+binary+' · GPU layers: '+(layers??'default')+' on 127.0.0.1:8080 with 2048 tokens?\nModels/'+path))return;
- const expected=$('expectedHash').value.trim()||null;
+ const manual=$('expectedHash').value.trim().toLowerCase(),publisher=hubDigests.get(path);
+ if(manual&&publisher&&manual!==publisher)throw Error('SHA-256 differs from Model Hub. Review the selected file and expected hash.');
+ const expected=manual||publisher||null;
  if(expected&&!/^[a-f0-9]{64}$/i.test(expected))throw Error('Expected 64 hexadecimal characters.');
  status.textContent='Checking and loading weights…';
  const model=await api({op:'ssd_run',path,runtime,layers,expected});
@@ -619,12 +623,36 @@ function gpuBudget(gpus){
  const budget=Math.max(0,capacity-Math.max(2**30,Math.ceil(capacity/5)));
  return {largest,budget};
 }
+const hubDigests=new Map();
 let hubPlans=[],hubRam,hubGpus=[];
 function selectedPlan(){return hubPlans.find(p=>p.file===$('hubFile').value)}
 function estimateHub(){
  const p=selectedPlan();
- $('hubGet').disabled=!p;
+ const local=$('useLocal'),presence=$('hubPresence');
+ local.hidden=true;local.onclick=null;presence.textContent='';
+ $('hubGet').disabled=!p||demoMode;
+ if(demoMode)return;
  if(!p){$('hubEstimate').textContent='';return}
+ const path=p.path.slice(7);
+ const found=stock?.files.find(f=>f.path===path);
+ if(!found){
+  presence.textContent='Download required here · À télécharger dans ce dossier. Last scan only. Other names and folders are not checked.';
+ }else{
+  $('hubGet').disabled=true;
+  if(found.size!==p.size){
+   presence.textContent='Size mismatch · Taille différente. Check the existing file and rescan. No overwrite.';
+  }else{
+   presence.textContent='On SSD · Déjà présent au dernier scan. SHA-256 checked at launch against the publisher’s digest.';
+   local.hidden=false;
+   local.onclick=()=>{
+    if(busy||demoMode||selectedPlan()!==p)return;
+    const select=$('weights');
+    if(!Array.from(select.options).some(o=>o.value===path))return;
+    hubDigests.set(path,p.sha256);
+    select.value=path;select.dispatchEvent(new Event('change'));select.focus();
+   };
+  }
+ }
  const {margin}=autoFit([{size:p.size,path:p.file,format:'GGUF'}],hubRam).choices[0];
  const {budget}=gpuBudget(hubGpus);
  const verdict=margin===null?'RAM unknown':margin>=0?'Within RAM budget':
@@ -721,6 +749,7 @@ function setupAutoFit(files,available,gpus,launcher){
    (hybrid(f)&&(layers.value===''||layers.valueAsNumber>0)?' Would need to move at least '+gib(-f.margin)+' of weights to GPU.':'')+
    (largest?' File alone '+(f.size<=largest.dedicated?'is within':'exceeds')+' the dedicated capacity of '+
     largest.name+' ('+gib(largest.dedicated)+'). Free VRAM unknown.':'');
+  if(f&&hubDigests.has(f.path))$('fitDetail').textContent+=' · Model Hub SHA-256 check at launch: '+hubDigests.get(f.path);
  }
  select.onchange=explain;
  pick.onclick=()=>{if(best){select.value=best.path;explain();select.focus()}};
@@ -728,7 +757,7 @@ function setupAutoFit(files,available,gpus,launcher){
 }
 function showDrive(data,demo){
  $('hub').hidden=demo;
- hubRam=data.ram?.available;hubGpus=data.gpus||[];estimateHub();
+ hubRam=data.ram?.available;hubGpus=data.gpus||[];
  $('ssdPanel').hidden=demo;
  if(!data.launcher)$('gpuLayers').value='';
  setupAutoFit(demo?[]:data.files,data.ram?.available,demo?[]:data.gpus,!!data.launcher);
@@ -747,7 +776,7 @@ function showDrive(data,demo){
   gpus.map(g=>g.name+' · Dedicated '+gib(g.dedicated)+' · Shared '+gib(g.shared)).join('\n')+
   '\nDriver capacities, not free memory. Shared memory uses system RAM.':
   'GPU memory unknown · No supported driver reading.';
- stock=drive;demoMode=demo;resetCheck();
+ stock=drive;demoMode=demo;resetCheck();estimateHub();
  const totals=new Map(),files=data.files,total=files.reduce((t,r)=>t+r.size,0);
  for(const r of files)totals.set(r.group,(totals.get(r.group)||0)+r.size);
  $('scope').textContent=demo?'ILLUSTRATIVE DEMO':portableMode?'PORTABLE':'LOCAL';

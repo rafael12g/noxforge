@@ -58,6 +58,7 @@ with sync_playwright() as pw:
  p.press('#hubQuery','Enter')
  p.click('#hubBrowse')
  p.wait_for_selector('#hubEstimate:has-text("AutoFit")')
+ assert 'À télécharger' in p.inner_text('#hubPresence')
  shot('hub','#hub')
  p.fill('#hubMax','5')
  assert p.locator('#hubFile option').count()==1
@@ -68,7 +69,24 @@ with sync_playwright() as pw:
  p.once('dialog',lambda dialog:dialog.dismiss())
  p.click('#hubGet')
  p.wait_for_selector('#hubStatus:has-text("cancelled")')
+ # Reuse the same catalog selection across scans without fetching weights.
+ def local_scan(size):
+  p.evaluate("""size=>showDrive({files:[{path:'Chat/test.gguf',size,format:'GGUF',group:'Chat'}],
+      total:20*2**30,free:10*2**30,skipped:0},false)""",size)
+ local_scan(1)
+ assert 'Size mismatch' in p.inner_text('#hubPresence')
+ assert p.is_disabled('#hubGet') and p.is_hidden('#useLocal')
+ local_scan(8*2**30)
+ assert 'Déjà présent' in p.inner_text('#hubPresence')
+ assert p.is_disabled('#hubGet')
+ p.click('#useLocal')
+ assert p.input_value('#weights')=='Chat/test.gguf'
+ assert 'c'*64 in p.inner_text('#fitDetail')
+ assert p.is_disabled('#launch')
  p.unroute('**/api',fake_hub)
+ p.click('#scan')
+ p.wait_for_selector('#filelist:has-text("keep.gguf")')
+ assert p.is_hidden('#useLocal') and p.is_enabled('#hubGet')
  p.click('#hub summary')
  # Exercise the confirmation UI without downloading or running anything.
  p.evaluate("""() => runtimeMenu([{name:'Vulkan',tag:'fixture',cached:false,
