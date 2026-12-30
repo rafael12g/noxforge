@@ -58,6 +58,18 @@ def decode_stream(lines, v1):
     raise ValueError("Stream ended early.")
 
 
+def stream_lines(response):
+    remaining = 16 * 1024 * 1024
+    while True:
+        line = response.readline(min(remaining, 1024 * 1024) + 1)
+        if not line:
+            return
+        remaining -= len(line)
+        if remaining < 0 or len(line) > 1024 * 1024:
+            raise ValueError("Stream limit reached.")
+        yield line
+
+
 def stream_reply(port, model, messages):
     conn = http.client.HTTPConnection("127.0.0.1", port or nx.PORT, timeout=300)
     try:
@@ -67,7 +79,7 @@ def stream_reply(port, model, messages):
         with conn.getresponse() as response:
             if response.status != 200:
                 raise ValueError("Model server rejected the request.")
-            yield from decode_stream(response, bool(port))
+            yield from decode_stream(stream_lines(response), bool(port))
     finally:
         conn.close()
 
@@ -94,11 +106,7 @@ def dispatch(data):
             raise ValueError("Check SSD permissions, free space and Hugging Face connectivity. Retry to resume.") from exc
     if op == "runtime_install":
         binary = PACKAGES.install(ROOT, data["name"], data["cached"])
-        with ENGINE.lock:
-            if not ENGINE.binary:
-                ENGINE.binary = binary
-            elif binary not in ENGINE.binaries():
-                ENGINE.alternatives.append(binary)
+        ENGINE.register(binary)
         return str(binary)
     if op == "ssd_run":
         try:
@@ -163,15 +171,23 @@ def dispatch(data):
 
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 30
+    server_version = "NoxForge"
+    sys_version = ""
+
     def log_message(self, *args):
         pass
 
-    def send_data(self, code, payload, kind="application/json"):
+    def send_data(self, code, payload, kind="application/json", nonce=None):
         self.send_response(code)
         self.send_header("Content-Type", kind + "; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; "
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        script = f"'nonce-{nonce}'" if nonce else "'none'"
+        self.send_header("Content-Security-Policy", f"default-src 'none'; script-src {script}; form-action 'none'; "
                          "style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
         self.end_headers()
         self.wfile.write(payload)
@@ -198,20 +214,37 @@ class Handler(BaseHTTPRequestHandler):
             chunks.close()
 
     def do_GET(self):
-        if self.path != "/" or self.headers.get("Host") != self.server.host:
+        if self.path != "/" or self.headers.get_all("Host") != [self.server.host]:
             return self.send_error(404)
-        self.send_data(200, (ROOT / "ui.html").read_bytes(), "text/html")
+        nonce = secrets.token_hex(24)
+        page = (ROOT / "ui.html").read_bytes()
+        page = page.replace(b"<script>", f'<script nonce="{nonce}">'.encode(), 1)
+        self.send_data(200, page, "text/html", nonce)
 
     def do_POST(self):
-        if (self.path != "/api" or self.headers.get("Host") != self.server.host
-                or self.headers.get("Origin") != "http://" + self.server.host
-                or self.headers.get("X-Session") != self.server.token):
+        tokens = self.headers.get_all("X-Session", [])
+        if (self.path != "/api" or self.headers.get_all("Host") != [self.server.host]
+                or self.headers.get_all("Origin") != ["http://" + self.server.host]
+                or len(tokens) != 1 or not tokens[0].isascii()
+                or not secrets.compare_digest(tokens[0], self.server.token)):
             return self.send_error(403)
+        if (len(self.headers.get_all("Content-Type", [])) != 1
+                or self.headers.get_content_type() != "application/json"):
+            return self.send_error(415)
+        lengths = self.headers.get_all("Content-Length", [])
+        if (len(lengths) != 1 or "Transfer-Encoding" in self.headers
+                or not lengths[0].isascii() or not lengths[0].isdigit() or len(lengths[0]) > 9):
+            return self.send_error(400)
         try:
-            size = int(self.headers["Content-Length"])
+            size = int(lengths[0])
             if not 0 < size <= 512000:
                 raise ValueError("Request too large. Start a new chat.")
-            data = json.loads(self.rfile.read(size))
+            body = self.rfile.read(size)
+            if len(body) != size:
+                raise ValueError("Incomplete request.")
+            data = json.loads(body)
+            if not isinstance(data, dict) or not isinstance(data.get("op"), str):
+                raise ValueError("Expected a JSON operation.")
             result = dispatch(data)
             if data["op"] == "stream":
                 return self.send_stream(result)
@@ -241,10 +274,7 @@ if __name__ == "__main__":
         binary = candidate.resolve(strict=True)
         if not binary.is_file() or binary.name.lower() not in ("llama-server", "llama-server.exe"):
             parser.error("Choose a trusted llama-server or llama-server.exe")
-        if not ENGINE.binary:
-            ENGINE.binary = binary
-        elif binary not in ENGINE.binaries():
-            ENGINE.alternatives.append(binary)
+        ENGINE.register(binary)
     if args.portable:
         portable.initialize(ROOT)
         local_tools.DATABASE = ROOT / "Workspace" / "chats.sqlite3"
