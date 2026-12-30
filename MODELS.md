@@ -2,7 +2,7 @@
 
 **Planning inventory, not a compatibility certificate.** Search locally with `python noxforge.py catalog vision`. Use `models` with the chosen engine for actual IDs. Nothing is downloaded or bundled. Each name denotes a family or candidate, not an install command. The inventory is open-ended.
 
-**FR** — T = texte à essayer avec un serveur compatible. V = images à venir. R = recherche documentaire prévue. S = moteur spécialisé à intégrer. E = piste expérimentale. Aucun modèle réel n’a encore été validé dans la CI. Les familles peuvent inclure plusieurs variantes et licences.
+**FR** — T = texte à essayer avec un serveur compatible. V = vision à tester avec un moteur compatible. R = recherche documentaire prévue. S = moteur spécialisé à intégrer. E = piste expérimentale. Aucun modèle réel n’a encore été validé dans la CI. Les familles peuvent inclure plusieurs variantes et licences.
 
 ## Offline catalog · Catalogue intégré
 
@@ -10,7 +10,7 @@ Choose an activity in **Library → Model guide**. 59 single-file Q4_K_M or UD-Q
 
 Dans **Library**, choisis ton usage. Le catalogue fonctionne hors ligne avec 59 références Q4_K_M ou UD-Q4_K_M. Les poids restent à télécharger. Le classement repose sur des tailles arrondies et la mémoire estimée. Un nom identique peut masquer une autre version. **Vérifier en ligne** consulte le dépôt sans télécharger le modèle. Vérifie la licence et la source avant de confirmer.
 
-**All models** shows every size, including files over budget. Search by family. Text only, even for vision-capable models. Check runtime support. [Qwen4 35B](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main) uses a separate directory layout outside this single-file workflow.
+**All models** shows every size, including files over budget. Search by family. Projector memory is excluded. Check runtime support. [Qwen4 35B](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main) uses a separate directory layout outside this single-file workflow.
 
 **Tout le catalogue** affiche aussi les modèles trop lourds. Filtre par famille et ajoute tes choix au **Travel Pack**. Indique les Go libres du SSD cible. Le calcul additionne les tailles arrondies une seule fois par dépôt, sans moteur ni marge. Le plan temporaire disparaît au rechargement. Aucun fichier copié ou téléchargé.
 
@@ -76,12 +76,12 @@ Discovery links: [Qwen](https://huggingface.co/Qwen) · [Gemma](https://huggingf
 
 **Library → Atlas** searches a 2026-12-30 snapshot of public [Hugging Face model listings](https://huggingface.co/models) by pipeline tag and repository ID. The 1,007 distinct IDs across 26 tasks include conversions, variants and specialist components. Listings can move, become gated or disappear. They are discovery links, not endorsements, benchmarks or 1,007 independent architectures. Review each model card and license.
 
-**Inspect files** contacts the chosen repository. Review the revision, paths and total before confirming. Downloads preserve subdirectories in `Models/Bundles/owner/repository/revision/`. Retry the same revision to resume and recheck existing files. A new revision uses a separate directory. A data-only bundle can include multiple variants. It excludes scripts, pickle weights and unsupported paths. It may lack files required by external engines. Only GGUF text chat via compatible llama.cpp is integrated. Do not start a projector or diffusion model as a chat model.
+**Inspect files** contacts the chosen repository. Review the revision, paths and total before confirming. Downloads preserve subdirectories in `Models/Bundles/owner/repository/revision/`. Retry the same revision to resume and recheck existing files. A new revision uses a separate directory. A data-only bundle can include multiple variants. It excludes scripts, pickle weights and unsupported paths. It may lack files required by external engines. The SSD launcher uses llama.cpp with optional vision support. Do not start a projector or diffusion model as a chat model.
 
 - [Qwen3 235B Q4_K_M](https://huggingface.co/unsloth/Qwen3-235B-A22B-Instruct-2507-GGUF/tree/main/Q4_K_M) has three parts. Standard five-digit GGUF sets are grouped by directory and full prefix. Missing parts exclude a set. AutoFit sums sizes. Launch checks each header and any digests recorded in this session, then passes the first part to llama-server. A single manual hash cannot validate a set.
 - [Solar Open2 250B](https://huggingface.co/upstage/Solar-Open2-250B) uses Safetensors. Use the publisher's supported external runtime. Parameter count alone does not determine RAM, VRAM or disk requirements.
 
-**Français** — Dans Atlas, filtre par tâche ou nom, puis vérifie en ligne les fichiers disponibles. Contrôle la licence et le poids total avant transfert. Les poids LFS sont contrôlés par SHA-256 et les petits fichiers Git par identifiant de contenu. Un dépôt peut inclure plusieurs variantes. Un ensemble de données ne garantit pas une installation complète. Les moteurs audio, vision et diffusion restent externes. Le chat texte ne charge que des GGUF compatibles. Pour les lots fractionnés, garde les noms et dossiers d’origine. Un fichier renommé, un index incomplet ou des composants incompatibles peuvent empêcher le chargement.
+**Français** — Dans Atlas, filtre par tâche ou nom, puis vérifie en ligne les fichiers disponibles. Contrôle la licence et le poids total avant transfert. Les poids LFS sont contrôlés par SHA-256 et les petits fichiers Git par identifiant de contenu. Un dépôt peut inclure plusieurs variantes. Un ensemble de données ne garantit pas une installation complète. Les moteurs audio et diffusion restent externes. La vision demande un modèle compatible. Pour les lots fractionnés, garde les noms et dossiers d’origine. Un fichier renommé, un index incomplet ou des composants incompatibles peuvent empêcher le chargement.
 
 
 ## Versions · DeepSeek, Mistral, GLM, Kimi
@@ -89,3 +89,10 @@ Discovery links: [Qwen](https://huggingface.co/Qwen) · [Gemma](https://huggingf
 Atlas combines family, task and search filters. **Original publishers** restricts results to [DeepSeek](https://huggingface.co/deepseek-ai), [Mistral](https://huggingface.co/mistralai), [Z.ai](https://huggingface.co/zai-org) and [Moonshot](https://huggingface.co/moonshotai). Other matches use repository names and may be third-party conversions or derivatives. Large reference checkpoints can exceed 250B. Check the exact file list and runtime before downloading.
 
 Dans Atlas, sélectionne une famille puis saisis une version ou un usage. **GGUF de la famille** affiche les variantes du guide, toutes tailles confondues. Décoche **Tout le catalogue** pour revenir aux propositions selon l’usage, la mémoire et le disque. La sélection GGUF peut viser une autre génération du même éditeur. Une référence audio ou vision ne rend pas le chat multimodal.
+
+
+## Vision · One image per turn
+
+For llama.cpp, place the matching GGUF projector (filename starting with mmproj or projector) in Models/, rescan and choose the main model first. Select its projector under Vision, then launch. Check the pairing yourself. AutoFit excludes the projector and image tokens. Compatible local v1 or Ollama servers can also be started separately.
+
+Dans le chat, ouvre **Vision → Joindre une image**, ajoute une question et envoie. JPEG, PNG ou WebP de 8 Mio maximum. Le navigateur réencode une copie en JPEG, côté long de 1 024 pixels maximum. Le moteur local reçoit l’image pour ce tour uniquement et peut avoir ses propres journaux. Les sauvegardes et exports NoxForge gardent la question et la réponse, sans les pixels. Pour une nouvelle analyse, joins à nouveau l’image. Une réponse peut contenir des informations privées visibles sur la photo.

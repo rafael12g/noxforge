@@ -246,13 +246,20 @@ class Runtime:
             raise ValueError("GPU layers must be an integer from 0 to 999.")
         return builds[runtime], [] if layers is None else ["-ngl", str(layers)]
 
-    def start(self, root, relative, port=8080, *, runtime=0, layers=None, expected=None):
+    def start(self, root, relative, port=8080, *, runtime=0, layers=None, expected=None, projector=None):
         with self.lock:
             if self.closed or not self.binary:
                 raise ValueError("Start gui.py with --llama-server PATH first.")
             if self.child and self.child.poll() is None:
                 raise ValueError("Stop the current SSD model first.")
             binary, extra = self.launch_args(runtime, layers)
+            if projector is not None:
+                if not isinstance(projector, str) or not re.search(
+                        r"(^|/)([a-f0-9]{12}-)?(mmproj|projector)([-_.]|$)", projector.split("/")[-1], re.I):
+                    raise ValueError("Select an mmproj GGUF.")
+                aux = model_file(root, projector)
+                self.verify_model(aux, projector, None)
+                extra.extend(["--mmproj", str(aux)])
             parts = launch_files(root, relative)
             path = parts[0][1]
             if len(parts) > 1 and expected:
