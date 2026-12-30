@@ -143,6 +143,10 @@ At 2,048 tokens we allow the file size plus the larger of 2 GiB and 20% of file 
 <button id="nextChanges" hidden>Show more changes</button>
 </div>
 <div class="panel"><div class="row"><h2 id="count">Files</h2><div class="controls"><input type="search" aria-label="Search files" placeholder="Search files…" id="query" style="background:#10111b;border:1px solid #34354a;border-radius:9px;padding:10px;width:175px"><select id="format" aria-label="Format"></select><button id="manifest">↓ Inventory</button></div></div>
+<details id="localPack"><summary>Travel Pack · Copier mes fichiers locaux</summary>
+<p>Select files below, including all numbered parts. Rescan clears selection. Le plan contient les noms relatifs. Garde-le privé.</p>
+<div class="controls"><span id="packTotal" role="status"></span><button id="exportPlan">Export plan</button><button id="resetPlan">Reset</button></div>
+<p class="sub">Source edition · Python 3.10+ · Preview with <code>python travel_pack.py travel-pack.json "DEST/Models"</code>. Ajoute <code>--apply</code> pour copier après vérification.</p></details>
 <div id="blank"></div><div class="scroll"><table><thead><tr><th>File · relative path</th><th>Collection</th><th>Format</th><th>Quantization hint</th><th>Size</th></tr></thead><tbody id="filelist"></tbody></table></div>
 <button id="more" hidden>Show more</button>
 <p class="sub">Files are listed by name only. Shards count separately. Open Models to chat with a model your local engine serves.</p></div></section>
@@ -595,6 +599,19 @@ $('baseline').onchange=()=>task(async()=>{
   compareInventory(JSON.parse(await file.text()));
  }catch(e){$('check').textContent=e instanceof SyntaxError?'Invalid JSON. Choose an inventory export.':e.message}
 });
+const transferFiles=new Map();
+function updateTransfer(){
+ const size=[...transferFiles.values()].reduce((a,b)=>a+b,0);
+ $('localPack').hidden=demoMode;
+ $('packTotal').textContent=transferFiles.size+' · '+units(size);
+ $('exportPlan').disabled=$('resetPlan').disabled=!transferFiles.size;
+}
+$('resetPlan').onclick=()=>{transferFiles.clear();updateTransfer();filterFiles()};
+$('exportPlan').onclick=()=>{
+ if(demoMode||!transferFiles.size||!confirm('Private plan includes relative filenames. Exporter le plan privé ?'))return;
+ const files=Array.from(transferFiles,([path,size])=>({path,size}));
+ downloadLocal('travel-pack.json',JSON.stringify({type:'noxforge-pack-v1',files}),'application/json');
+};
 function filterFiles(){
  if(!stock)return;
  const q=$('query').value.toLowerCase(),f=$('format').value;
@@ -605,6 +622,13 @@ function filterFiles(){
   const tr=document.createElement('tr');
   for(const field of [r.path,r.group,r.format,r.quant||'—',units(r.size)]){
    const td=document.createElement('td');td.textContent=field;tr.append(td)
+  }
+  if(!demoMode){
+   const box=document.createElement('input');
+   box.type='checkbox';box.setAttribute('aria-label','Pack '+r.path);
+   box.checked=transferFiles.has(r.path);box.disabled=!r.size;
+   box.onchange=()=>{if(box.checked)transferFiles.set(r.path,r.size);else transferFiles.delete(r.path);updateTransfer()};
+   tr.firstChild.prepend(box,' ');
   }
   $('filelist').append(tr);
  }
@@ -866,7 +890,7 @@ function showDrive(data,demo){
   gpus.map(g=>g.name+' · Dedicated '+gib(g.dedicated)+' · Shared '+gib(g.shared)).join('\n')+
   '\nDriver capacities, not free memory. Shared memory uses system RAM.':
   'GPU memory unknown · No supported driver reading.';
- stock=drive;demoMode=demo;resetCheck();estimateHub();
+ stock=drive;demoMode=demo;transferFiles.clear();updateTransfer();resetCheck();estimateHub();
  const totals=new Map(),files=data.files,total=files.reduce((t,r)=>t+r.size,0);
  for(const r of files)totals.set(r.group,(totals.get(r.group)||0)+r.size);
  $('scope').textContent=demo?'ILLUSTRATIVE DEMO':portableMode?'PORTABLE':'LOCAL';

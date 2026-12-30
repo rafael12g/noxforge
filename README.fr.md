@@ -22,7 +22,7 @@ Inventorie huit formats dont GGUF, Safetensors et ONNX sur ton SSD externe. Comp
 2. Sous Windows, ouvre **Start-SSD.cmd**. Sous Linux ou macOS, lance `python3 gui.py --portable`.
 3. Clique sur **Try demo → Simulate drive move**. Repère le fichier absent, celui qui a changé de taille et le nouveau fichier. Les six modèles de départ sont fictifs.
 
-**Library** affiche les fichiers. **Models** liste les modèles servis par un moteur local déjà lancé. Utilise **Launch & chat** pour un GGUF de confiance en un seul fichier. **Save locally** conserve une copie en clair dans Workspace. Le lancement classique garde tes sauvegardes sur le PC.
+**Sources main, hors ancien ZIP** · [Atlas et vision](MODELS.md) · [Copie SSD vérifiée](PORTABLE.md#travel-pack). **Library** inventorie les fichiers. **Models** liste les modèles du moteur actif. En mode portable, **Save locally** propose le chiffrement par défaut dans Workspace.
 
 ### Lancer un modèle depuis le SSD
 
@@ -154,9 +154,9 @@ Tu peux retirer `--file README.fr.md` pour discuter sans pièce jointe. Tape `/q
 
 | Priorité | Objectif |
 |---|---|
-| Aujourd’hui | Bibliothèque portable, chat, comparaison de mesures et catalogue consultable avec `py noxforge.py catalog vision` |
-| Prochaine étape | Élargir le catalogue vérifié et identifier les moteurs locaux compatibles |
-| Ensuite | Optimiser les réglages CPU/GPU, prendre en charge les PDF et les images |
+| Aujourd’hui | SSD, copie SHA-256, Atlas, chat et vision |
+| Prochaine étape | Valider le transfert sur deux PC physiques |
+| Ensuite | Optimiser les réglages CPU/GPU, prendre en charge les PDF |
 | À terme | Recherche documentaire hors ligne, profils communautaires et outils multimédias |
 
 Le [catalogue](MODELS.md) répertorie les pistes dans 30 catégories. La commande `models` affiche les identifiants disponibles sur le serveur. Aucune IA n’est livrée dans le dépôt.
