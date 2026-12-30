@@ -42,6 +42,35 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e: print(e))
  p.goto('http://'+srv.host+'/#'+srv.token)
  p.wait_for_selector('#location:has-text("Models/")')
+ p.click('#atlasPanel summary')
+ assert p.locator('#atlasRepo option').count()>=500
+ assert p.evaluate("new Set(atlas.map(r=>r[1].toLowerCase())).size===atlas.length")
+ p.fill('#atlasQuery','Solar-Open2-250B')
+ assert p.input_value('#atlasRepo')=='upstage/Solar-Open2-250B'
+ p.fill('#atlasQuery','unsloth/Qwen3-235B-A22B-Instruct-2507-GGUF')
+ def atlas_api(route):
+  req=route.request.post_data_json
+  assert req['op']=='bundle_list'
+  route.fulfill(json=[dict(repo=req['repo'],label='Q4/demo',revision='a'*40,size=12,
+                           files=[dict(file='demo.gguf',size=12)])])
+ p.route('**/api',atlas_api)
+ p.click('#atlasRead')
+ p.wait_for_selector('#atlasFiles:has-text("demo.gguf")')
+ p.once('dialog',lambda dialog:dialog.dismiss())
+ p.click('#atlasGet')
+ p.unroute('**/api',atlas_api)
+ p.fill('#atlasQuery','')
+ p.select_option('#atlasTask','text-to-image')
+ assert p.is_disabled('#atlasGet')
+ assert p.locator('#atlasRepo option').count()>10
+ p.click('#atlasPanel summary')
+ p.evaluate("""() => {
+   const files=[1,2,3].map(i=>({path:'Chat/m-0000'+i+'-of-00003.gguf',group:'Chat',format:'GGUF',size:1024}));
+   if(combineSplits(files.slice(1)).incomplete!==1)throw Error('missing part');
+   showDrive({files,ram:{available:8*2**30},free:10000,total:20000,skipped:0},false);
+ }""")
+ assert p.locator('#weights option').count()==1
+ assert '3 GGUF shards' in p.inner_text('#fitDetail')
  calls=[]
  def fake_hub(route):
   calls.append(route.request.post_data_json)
