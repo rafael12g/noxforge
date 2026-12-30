@@ -69,6 +69,8 @@ Sous Windows, chaque GPU matériel détecté par DXGI affiche séparément sa m�
 
 ### Choisir un GGUF avec AutoFit
 
+**Quel modèle choisir ?** utilise les noms et dossiers pour proposer un GGUF de chat, de code, de raisonnement ou léger. Le guide privilégie le plus gros fichier estimé compatible en RAM, puis un essai hybride. Le mode léger retient le plus petit candidat admissible. La seconde suggestion se limite aux résultats filtrés du dépôt consulté et exclut les destinations occupées et les fichiers trop gros pour le disque. Préparer la recherche remplit un exemple localement. Seul le clic sur Search envoie cette recherche à Hugging Face. Vérifie la source et la licence. Ces indices ne garantissent ni la qualité ni la vitesse.
+
 **Run from SSD** classe uniquement les fichiers locaux. **Model Hub** estime la mémoire avant téléchargement. Il compare le chemin de destination et la taille au dernier scan. Un fichier renommé ou déplacé peut donc sembler absent. **Sélectionner sur le SSD** prépare la vérification du SHA-256 fourni par le dépôt au lancement. Une taille différente bloque le téléchargement. La sélection seule ne démarre aucun modèle et n’installe aucun moteur.
 
 Dans **Library → Run from SSD**, clique sur **Select largest in RAM budget** pour sélectionner le plus gros fichier qui respecte le budget estimé. Tu peux aussi choisir un autre fichier et lire sa marge. **Launch & chat** reste une action séparée.

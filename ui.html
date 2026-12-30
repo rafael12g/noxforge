@@ -27,6 +27,20 @@
 <div class="metric"><span>Free space</span><strong id="space">–</strong><p id="capacity"></p></div></div>
 <p class="sub" id="hostRam" aria-live="polite"></p>
 <div class="sub" id="gpuMemory" style="white-space:pre-line;overflow-wrap:anywhere"></div>
+<section id="advisor" class="panel" hidden>
+<div class="row"><h2>Model guide · Quel modèle choisir ?</h2>
+<select id="purpose" aria-label="Usage">
+<option value="chat">Chat</option><option value="code">Code</option>
+<option value="reason">Reasoning · Raisonnement</option><option value="light">Lightweight · Léger</option>
+</select></div>
+<p class="sub">Based on names and folders · Estimation à 2 048 tokens. RAM first, then hybrid. No speed or quality prediction.</p>
+<div aria-live="polite" style="overflow-wrap:anywhere">
+<strong style="color:var(--mint)">SSD · Local</strong>
+<p id="localAdvice"></p><button id="pickLocal" hidden>Select · Sélectionner</button>
+<p><strong style="color:var(--mint)">Model Hub · À télécharger</strong></p>
+<p id="remoteAdvice"></p><button id="pickRemote" hidden>Review · Examiner</button>
+<button id="prepareSearch">Prepare search · Préparer la recherche</button>
+</div></section>
 <details class="panel" id="hub">
 <summary style="cursor:pointer;font-size:18px;font-weight:bold;color:var(--mint)">Model Hub · Find a GGUF on Hugging Face</summary>
 <p class="sub">Search sends your query to Hugging Face. Public files are not vetted. Review the publisher and license before downloading.</p>
@@ -627,6 +641,7 @@ const hubDigests=new Map();
 let hubPlans=[],hubRam,hubGpus=[];
 function selectedPlan(){return hubPlans.find(p=>p.file===$('hubFile').value)}
 function estimateHub(){
+ updateGuide();
  const p=selectedPlan();
  const local=$('useLocal'),presence=$('hubPresence');
  local.hidden=true;local.onclick=null;presence.textContent='';
@@ -797,6 +812,64 @@ function showDrive(data,demo){
  for(const f of new Set(files.map(r=>r.format)))$('format').add(new Option(f,f));
  $('query').value='';limit=100;filterFiles();
 }
+const guideQueries={chat:'Qwen2.5 Instruct',code:'Qwen2.5 Coder',reason:'DeepSeek R1 Distill',light:'SmolLM2 Instruct'};
+function recommend(files,mode,ram,budget){
+ const matches=files.filter(f=>{
+  const name=f.path.split('/').pop().replace(/^[a-f0-9]{12}-/i,'');
+  if(/(?:^|[-_. ])(?:mmproj|projector|lora|adapter|embed(?:ding)?s?|reranker|whisper|clip|base)(?:[-_. ]|$)/i.test(name))return false;
+  const code=/coder|codestral|devstral|starcoder|(?:^|[ ._-])code(?:[ ._-]|$)/i.test(name)||f.group==='Code';
+  const reasoning=/reasoning|thinking|qwq|deepseek[-_. ]?r1|gpt-oss/i.test(name);
+  const chat=/chat|instruct|[-_.]it[-_.]/i.test(name)||f.group==='Chat';
+  return mode==='code'?code:mode==='reason'?reasoning:mode==='light'?chat||code||reasoning:chat&&!code&&!reasoning;
+ });
+ const {choices}=autoFit(matches,ram);
+ const ranked=rankGGUF(choices.filter(f=>f.margin!==null&&f.margin>=-Math.min(budget,f.size)),budget);
+ if(mode==='light')ranked.sort((a,b)=>a.size-b.size);
+ return ranked[0];
+}
+function updateGuide(){
+ $('advisor').hidden=demoMode||!stock;
+ if(demoMode||!stock)return;
+ const mode=$('purpose').value;
+ const budget=$('gpuLayers').valueAsNumber===0?0:gpuBudget(hubGpus).budget;
+ const localPaths=new Set(stock.files.map(f=>f.path));
+ const visible=new Set(Array.from($('hubFile').options,o=>o.value));
+ const remote=hubPlans.filter(p=>visible.has(p.file)&&!localPaths.has(p.path.slice(7))&&p.size<=stock.free)
+  .map(p=>({path:p.file,size:p.size,format:'GGUF'}));
+ const gib=n=>(n/2**30).toFixed(2)+' GiB';
+ for(const online of [false,true]){
+  const button=$(online?'pickRemote':'pickLocal'),line=$(online?'remoteAdvice':'localAdvice');
+  const pick=recommend(online?remote:stock.files,mode,hubRam,budget);
+  button.hidden=!pick;button.onclick=null;
+  if(!pick){
+   line.textContent=online&&!hubPlans.length?'Choose a repository and list files · Ouvre un dépôt et liste ses fichiers.':
+    !Number.isSafeInteger(hubRam)?'Available RAM unknown · RAM disponible inconnue.':
+    online?'No match in filtered results. Check usage, memory and disk space.':'No local match · Aucun candidat local dans le budget estimé.';
+   continue;
+  }
+  line.textContent=pick.path+' · '+gib(pick.size)+' · '+(pick.margin>=0?
+   'RAM remaining · Marge '+gib(pick.margin):'Hybrid trial · GPU ≥ '+gib(-pick.margin))+
+   (online?' · '+gib(stock.free-pick.size)+' free after download':'');
+  button.onclick=()=>{
+   if(busy||demoMode)return;
+   if(online)$('hub').open=true;
+   const field=$(online?'hubFile':'weights');
+   field.value=pick.path;field.dispatchEvent(new Event('change'));field.focus();
+  };
+ }
+}
+$('purpose').onchange=updateGuide;
+$('gpuLayers').addEventListener('input',updateGuide);
+$('prepareSearch').onclick=()=>{
+ if(busy||demoMode)return;
+ const mode=$('purpose').value;
+ $('hub').open=true;
+ $('hubRepo').replaceChildren();resetHub();
+ $('hubQuant').value=$('hubMax').value='';
+ $('hubQuery').value=guideQueries[mode];
+ $('hubGroup').value=mode==='code'?'Code':'Chat';
+ $('hubQuery').focus();
+};
 async function scan(){
  const result=await api({op:'inventory'});portableMode=result.portable;showDrive(result,false);
 }
