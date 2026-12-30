@@ -37,6 +37,11 @@
 <div aria-live="polite" style="overflow-wrap:anywhere">
 <strong style="color:var(--mint)">SSD · Local</strong>
 <p id="localAdvice"></p><button id="pickLocal" hidden>Select · Sélectionner</button>
+<p><strong style="color:var(--mint)">Offline catalog · Catalogue intégré</strong></p>
+<select id="offlineList" aria-label="Offline GGUF candidates" style="width:100%;min-width:0"></select>
+<p id="offlineInfo"></p>
+<button id="offlineReview">Check on Hugging Face · Vérifier en ligne</button>
+<p class="sub">Estimated sizes · Noms déjà présents exclus. Online check reads file metadata only. Download requires confirmation.</p>
 <p><strong style="color:var(--mint)">Model Hub · À télécharger</strong></p>
 <p id="remoteAdvice"></p><button id="pickRemote" hidden>Review · Examiner</button>
 <button id="prepareSearch">Prepare search · Préparer la recherche</button>
@@ -704,14 +709,22 @@ $('hubForm').onsubmit=e=>{
  });
 };
 $('hubRepo').onchange=$('hubGroup').onchange=resetHub;
-$('hubBrowse').onclick=()=>hubTask(async status=>{
+$('hubBrowse').onclick=()=>browseHub();
+function browseHub(target){hubTask(async status=>{
  const repo=$('hubRepo').value,group=$('hubGroup').value;
  resetHub();status.textContent='Reading file metadata…';
  const plans=await api({op:'hub_files',repo,group});
  if(repo!==$('hubRepo').value||group!==$('hubGroup').value)return;
- hubPlans=plans;filterHub();
+ hubPlans=target?plans.filter(p=>p.file===target):plans;filterHub();
+ if(target&&!hubPlans.length){
+  status.textContent='Catalog file unavailable · Fichier indisponible. No replacement selected.';
+  return;
+ }
+ if(target&&hubPlans[0].size>stock.free){
+  status.textContent='Not enough disk space · Espace insuffisant.';
+ }
  if(!plans.length)status.textContent='No standalone GGUF at repository root with size and SHA-256.';
-});
+})}
 $('hubFile').onchange=estimateHub;
 $('hubQuant').oninput=$('hubMax').oninput=filterHub;
 $('hubGet').onclick=()=>hubTask(status=>modelDownload(selectedPlan(),status));
@@ -812,6 +825,56 @@ function showDrive(data,demo){
  for(const f of new Set(files.map(r=>r.format)))$('format').add(new Option(f,f));
  $('query').value='';limit=100;filterFiles();
 }
+// Rounded decimal MB from the linked repository listings. Live Hub plans remain authoritative.
+const builtins=[
+ ['chat','Qwen/Qwen2.5-0.5B-Instruct-GGUF',491],
+ ['chat','Qwen/Qwen2.5-1.5B-Instruct-GGUF',1120],
+ ['chat','Qwen/Qwen2.5-3B-Instruct-GGUF',2100],
+ ['chat','bartowski/Qwen2.5-7B-Instruct-GGUF',4680],
+ ['code','Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF',1120],
+ ['code','Qwen/Qwen2.5-Coder-7B-Instruct-GGUF',4680],
+ ['reason','bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF',1120],
+ ['reason','bartowski/DeepSeek-R1-Distill-Qwen-7B-GGUF',4680]
+].map(([mode,repo,mb])=>{
+ const name=repo.split('/')[1].replace(/-GGUF$/,'')+'-Q4_K_M.gguf';
+ return {mode,repo,path:repo.startsWith('Qwen/')?name.toLowerCase():name,format:'GGUF',size:mb*1e6};
+});
+function offlineOptions(mode,files,free,ram,budget){
+ const names=new Set(files.map(f=>f.path.split('/').pop().replace(/^[a-f0-9]{12}-/i,'').toLowerCase()));
+ const absent=builtins.filter(f=>(mode==='light'||mode===f.mode)&&!names.has(f.path.toLowerCase())&&f.size<=free);
+ const {choices}=autoFit(absent,ram);
+ const ranked=rankGGUF(choices.filter(f=>f.margin!==null&&f.margin>=-Math.min(budget,f.size)),budget);
+ return mode==='light'?ranked.sort((a,b)=>a.size-b.size):ranked;
+}
+function renderOffline(mode,budget){
+ const list=$('offlineList'),before=list.value;
+ const options=offlineOptions(mode,stock.files,stock.free,hubRam,budget);
+ list.replaceChildren(...options.map(f=>new Option(f.repo+' · Q4_K_M',f.repo)));
+ list.disabled=$('offlineReview').disabled=!options.length;
+ if(options.some(f=>f.repo===before)&&list.dataset.mode===mode)list.value=before;
+ list.dataset.mode=mode;
+ const selected=()=>options.find(f=>f.repo===list.value);
+ list.onchange=()=>{
+  const f=selected();
+  const gib=n=>(n/2**30).toFixed(2)+' GiB';
+  $('offlineInfo').textContent=f?'≈ '+gib(f.size)+' · '+(f.margin>=0?'RAM margin · Marge '+gib(f.margin):
+   'Hybrid trial · GPU ≥ '+gib(-f.margin))+' · '+gib(stock.free-f.size)+' free after download':
+   !Number.isSafeInteger(hubRam)?'Available RAM unknown · RAM disponible inconnue.':
+   'No additional match · Aucun autre candidat selon les noms locaux, la mémoire et le disque.';
+ };
+ list.onchange();
+ $('offlineReview').onclick=()=>{
+  const f=selected();
+  if(!f||busy||demoMode)return;
+  $('hub').open=true;
+  $('hubQuery').value=$('hubQuant').value=$('hubMax').value='';
+  $('hubGroup').value=f.mode==='code'?'Code':'Chat';
+  $('hubRepo').replaceChildren(new Option(f.repo,f.repo));
+  resetHub();
+  browseHub(f.path);
+  $('hubStatus').scrollIntoView({block:'center'});
+ };
+}
 const guideQueries={chat:'Qwen2.5 Instruct',code:'Qwen2.5 Coder',reason:'DeepSeek R1 Distill',light:'SmolLM2 Instruct'};
 function recommend(files,mode,ram,budget){
  const matches=files.filter(f=>{
@@ -832,6 +895,7 @@ function updateGuide(){
  if(demoMode||!stock)return;
  const mode=$('purpose').value;
  const budget=$('gpuLayers').valueAsNumber===0?0:gpuBudget(hubGpus).budget;
+ renderOffline(mode,budget);
  const localPaths=new Set(stock.files.map(f=>f.path));
  const visible=new Set(Array.from($('hubFile').options,o=>o.value));
  const remote=hubPlans.filter(p=>visible.has(p.file)&&!localPaths.has(p.path.slice(7))&&p.size<=stock.free)
