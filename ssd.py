@@ -426,7 +426,16 @@ def bundle_plans(repo):
             names = [name]
         groups.append((name, names))
     data = sorted(k for k in files if not k.endswith(".gguf"))
-    if any(n.endswith((".safetensors", ".onnx")) for n in data):
+    # Do not advertise a partial multi-file checkpoint as a usable data set.
+    checkpoints = {}
+    for name in data:
+        match = re.fullmatch(r"(.+)-(\d{5})-of-(\d{5})\.safetensors", name)
+        if match:
+            checkpoints.setdefault((match[1], int(match[3])), set()).add(int(match[2]))
+    complete = all(1 <= count <= 512 and len(numbers) == count and
+                   min(numbers) == 1 and max(numbers) == count
+                   for (_, count), numbers in checkpoints.items())
+    if complete and any(n.endswith((".safetensors", ".onnx")) for n in data):
         groups.append(("Data only / External engine", data))
     return [dict(repo=repo, revision=meta["sha"], label=label,
                  files=[files[n] for n in names], size=sum(files[n]["size"] for n in names))
@@ -441,7 +450,8 @@ def install_bundle(root, approved, progress, remember):
         folder = root
         # Preserve the repository structure in a revision-specific directory.
         prefix = ["Bundles", *plan["repo"].split("/"), plan["revision"]]
-        done = 0
+        pending = []
+        required = 0
         for row in plan["files"]:
             remote = row["file"]
             dirs = prefix + remote.split("/")[:-1]
@@ -452,6 +462,15 @@ def install_bundle(root, approved, progress, remember):
                 if portable.linked(folder.lstat()) or not folder.is_dir():
                     raise ValueError("Invalid bundle directory.")
             dest = folder / remote.split("/")[-1]
+            part = dest.with_name(dest.name + ".part")
+            present = regular(dest) if os.path.lexists(dest) else regular(part) if os.path.lexists(part) else 0
+            required += max(0, row["size"] - present)
+            pending.append((row, remote, folder, dest))
+        if required > shutil.disk_usage(root).free:
+            raise ValueError("Not enough free space for the remaining bundle.")
+        done = 0
+        progress(0)
+        for row, remote, folder, dest in pending:
             item = dict(row, revision=plan["revision"], path="Models/" + dest.relative_to(root).as_posix())
             if os.path.lexists(dest):
                 if regular(dest) != row["size"]:

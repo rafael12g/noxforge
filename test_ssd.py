@@ -189,3 +189,19 @@ class BundleTests(unittest.TestCase):
         self.assertEqual([x["file"] for x in plan["files"]],
                          ["model.onnx","text/config.json","unet/weights.safetensors"])
         self.assertNotIn(".gguf", plan["label"])
+
+    def test_solar_shard_count(self):
+        rows = [dict(rfilename=f"model-{i:05d}-of-00094.safetensors", size=2048,
+                     lfs=dict(sha256="c"*64)) for i in range(1,95)]
+        self.meta["siblings"] = rows
+        plan, = ssd.bundle_plans(self.repo)
+        self.assertEqual(len(plan["files"]), 94)
+        rows.pop(2)
+        self.assertEqual(ssd.bundle_plans(self.repo), [])
+
+    def test_whole_bundle_space(self):
+        plan, = ssd.bundle_plans(self.repo)
+        with patch.object(ssd.shutil, "disk_usage", return_value=Mock(free=16)), patch.object(ssd, "fetch") as get:
+            with self.assertRaisesRegex(ValueError, "space"):
+                ssd.install_bundle(self.root, plan, Mock(), Mock())
+            get.assert_not_called()
