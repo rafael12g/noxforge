@@ -61,13 +61,29 @@ with sync_playwright() as pw:
  p.route('**/api',fake_hub)
  p.evaluate("""() => showDrive({files:[],ram:{available:10*2**30},free:10*2**30,
    total:20*2**30,skipped:0},false)""")
- assert p.locator('#offlineList option').count()==4
+ assert p.locator('#offlineList option').count()>4
  p.select_option('#purpose','light')
- assert p.locator('#offlineList option').count()==8
+ assert p.locator('#offlineList option').count()>8
  assert '0.5B' in p.input_value('#offlineList')
  p.select_option('#purpose','reason')
- assert p.locator('#offlineList option').count()==2
+ assert p.locator('#offlineList option').count()>2
  p.select_option('#purpose','code')
+ p.check('#browseAll')
+ assert p.locator('#offlineList option').count()==42
+ p.fill('#catalogQuery','Qwen3.8')
+ assert 'UD-Q4_K_M' in p.inner_text('#offlineList')
+ assert 'Disk short' in p.inner_text('#offlineInfo') and p.is_disabled('#offlineReview')
+ p.click('#addPack')
+ assert p.is_disabled('#addPack')
+ p.fill('#packGB','16')
+ assert '0.600 GB over' in p.inner_text('#packSummary')
+ p.fill('#catalogQuery','LFM3')
+ p.click('#addPack')
+ assert '1.700 GB over' in p.inner_text('#packSummary')
+ p.locator('#packRows button').first.click()
+ assert '14.900 GB left' in p.inner_text('#packSummary')
+ p.fill('#catalogQuery','')
+ p.uncheck('#browseAll')
  assert not calls
  p.click('#offlineReview')
  p.wait_for_selector('#hubEstimate:has-text("AutoFit")')

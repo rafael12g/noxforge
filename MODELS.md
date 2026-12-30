@@ -6,9 +6,13 @@
 
 ## Offline catalog · Catalogue intégré
 
-Choose an activity in **Library → Model guide**. Eight single-file Q4_K_M candidates are bundled as metadata only. The list excludes matching filenames (including the Hub digest prefix), then checks estimated disk and memory budgets. Renaming files can hide a match. Size estimates are rounded. **Check on Hugging Face** requests metadata for the chosen repository. Review the exact file, publisher and license before approving any transfer.
+Choose an activity in **Library → Model guide**. 42 single-file Q4_K_M or UD-Q4_K_M candidates are bundled as metadata only. The list excludes matching filenames (including the Hub digest prefix), then checks estimated disk and memory budgets. Renaming files can hide a match. Size estimates are rounded. **Check on Hugging Face** requests metadata for the chosen repository. Review the exact file, publisher and license before approving any transfer.
 
-Dans **Library**, choisis ton usage. Le catalogue fonctionne hors ligne avec huit références Q4_K_M. Les poids restent à télécharger. Le classement repose sur des tailles arrondies et la mémoire estimée. Un nom identique peut masquer une autre version. **Vérifier en ligne** consulte le dépôt sans télécharger le modèle. Vérifie la licence et la source avant de confirmer.
+Dans **Library**, choisis ton usage. Le catalogue fonctionne hors ligne avec 42 références Q4_K_M ou UD-Q4_K_M. Les poids restent à télécharger. Le classement repose sur des tailles arrondies et la mémoire estimée. Un nom identique peut masquer une autre version. **Vérifier en ligne** consulte le dépôt sans télécharger le modèle. Vérifie la licence et la source avant de confirmer.
+
+**All models** shows every size, including files over budget. Search by family. Text only, even for vision-capable models. Check runtime support. [Qwen4 35B](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main) uses a separate directory layout outside this single-file workflow.
+
+**Tout le catalogue** affiche aussi les modèles trop lourds. Filtre par famille et ajoute tes choix au **Travel Pack**. Indique les Go libres du SSD cible. Le calcul additionne les tailles arrondies une seule fois par dépôt, sans moteur ni marge. Le plan temporaire disparaît au rechargement. Aucun fichier copié ou téléchargé.
 
 ## 01 / Chat, code and reasoning
 
