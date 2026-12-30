@@ -129,6 +129,12 @@ Refais l’aller et le retour en inversant l’ordre des configurations. Garde l
 
 **[Participe au premier essai communautaire](https://github.com/rafael12g/noxforge/issues/2)** en publiant le tableau relu et les paramètres utiles. Un résultat indécis nous intéresse aussi. Garde les rapports JSON bruts sur ta machine.
 
+## Protéger tes conversations
+
+Dans **Chat → Save locally**, choisis une copie chiffrée (par défaut) ou en clair. Le chiffrement ralentit la sauvegarde et l’ouverture, sans travail supplémentaire pendant la génération. Utilise une phrase secrète unique de 12 caractères minimum. Dans **Saved → Resume copy**, saisis-la à nouveau. Aucun mécanisme de récupération. Les exports JSON et les anciennes copies en clair restent lisibles. Le moteur reçoit les messages en clair.
+
+Les modèles téléchargés pendant la session sont relus intégralement avant leur lancement. Pour un fichier déjà présent, saisis une empreinte SHA-256 de confiance sous **Verify GGUF before launch**. Ce contrôle prend du temps sur un SSD lent.
+
 ## Discuter et joindre un document
 
 ```powershell
